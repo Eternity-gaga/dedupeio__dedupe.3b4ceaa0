@@ -35,8 +35,7 @@ class Canonical:
         deduper: dedupe.StaticDedupe | dedupe.Dedupe
 
         if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                deduper = dedupe.StaticDedupe(f)
+            pass
 
         else:
             variables = [
