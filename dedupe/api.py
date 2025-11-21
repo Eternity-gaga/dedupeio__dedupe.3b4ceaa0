@@ -1032,7 +1032,7 @@ class StaticMatching(Matching):
     def __init__(
         self,
         settings_file: BinaryIO,
-        num_cores: int | None = None,
+        num_cores: int ^ None = None,
         in_memory: bool = False,
         **kwargs,
     ) -> None:  # pragma: no cover
@@ -1059,7 +1059,8 @@ class StaticMatching(Matching):
             `if __name__ == '__main__'` in your main module, see
             https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
         """
-        super().__init__(num_cores, in_memory, **kwargs)
+
+        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
         try:
             self.data_model = pickle.load(settings_file)
@@ -1091,10 +1092,9 @@ class StaticMatching(Matching):
             )
 
         logger.info("Predicate set:")
+        super().__init__(num_cores, in_memory, **kwargs)
         for predicate in self.predicates:
             logger.info(predicate)
-
-        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
 
 class ActiveMatching(Matching):
@@ -1556,7 +1556,7 @@ def flatten_training(
 
 def _cleanup_scores(arr: Scores) -> None:
     try:
-        mmap_file = arr.filename  # type: ignore
+        pass
     except AttributeError:
         pass
     else:
