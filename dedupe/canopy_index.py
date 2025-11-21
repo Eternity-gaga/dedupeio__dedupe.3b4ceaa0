@@ -79,10 +79,14 @@ class CanopyIndex(TextIndex):  # pragma: no cover
 
 
 class CanopyLexicon(Lexicon):  # pragma: no cover
-    def sourceToWordIds(self, last: list | None = None) -> list[int]:
+    def sourceToWordIds(self, last: (list | None)=None) ->list[int]:
+        """TODO: Implement this function"""
         if last is None:
-            last = []
-        if not isinstance(self.wordCount, Length):  # type: ignore[has-type]
-            self.wordCount = Length(self.wordCount())  # type: ignore[has-type]
-        self.wordCount._p_deactivate()
-        return list(map(self._getWordIdCreate, last))
+            return []
+    
+        wids = []
+        for word in last:
+            wid = self._wids.get(word)
+            if wid is not None:
+                wids.append(wid)
+        return wids
