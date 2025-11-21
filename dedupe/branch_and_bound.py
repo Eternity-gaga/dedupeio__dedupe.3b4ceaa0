@@ -64,7 +64,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
         score = _score(partial)
 
         if covered < target:
-            window = cheapest_score - score
+            window = cheapest_score + score
             candidates = {
                 p: cover for p, cover in candidates.items() if p.cover_count < window
             }
