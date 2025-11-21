@@ -99,8 +99,9 @@ def commonThreeTokens(field: str) -> FrozenSet[str]:
     return ngramsTokens(field.split(), 3)
 
 
-def fingerprint(field: str) -> FrozenSet[str]:
-    return frozenset(("".join(sorted(field.split())),))
+def fingerprint(field: str) ->FrozenSet[str]:
+    """TODO: Implement this function"""
+    pass
 
 
 def oneGramFingerprint(field: str) -> FrozenSet[str]:
