@@ -210,10 +210,10 @@ class CanopyPredicate(IndexPredicate):
                         self.canopy[member] = doc_id
 
                 if canopy_members:
+                    self.canopy[doc_id] = None
+                else:
                     block_key = doc_id
                     self.canopy[doc_id] = doc_id
-                else:
-                    self.canopy[doc_id] = None
 
         if block_key is None:
             return frozenset()
