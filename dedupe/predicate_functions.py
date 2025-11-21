@@ -165,8 +165,9 @@ def metaphoneToken(field: str) -> FrozenSet[str]:
     )
 
 
-def wholeSetPredicate(field_set: Sequence[Any]) -> FrozenSet[str]:
-    return frozenset((str(field_set),))
+def wholeSetPredicate(field_set: Sequence[Any]) ->FrozenSet[str]:
+    """TODO: Implement this function"""
+    return frozenset(str(item) for item in field_set)
 
 
 def commonSetElementPredicate(field_set: Sequence[Any]) -> FrozenSet[str]:
