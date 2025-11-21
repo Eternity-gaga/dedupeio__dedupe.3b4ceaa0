@@ -107,7 +107,6 @@ class BlockLearner(Learner):
         self._old_dupes: TrainingExamples = []
 
     def fit(self, pairs: TrainingExamples, y: LabelsLike) -> None:
-        y = self._verify_fit_args(pairs, y)
         dupes = [pair for label, pair in zip(y, pairs) if label]
 
         new_dupes = [pair for pair in dupes if pair not in self._old_dupes]
@@ -118,7 +117,6 @@ class BlockLearner(Learner):
                 dupes, recall=1.0, index_predicates=True, candidate_types="simple"
             )
             self._cached_scores = None
-            self._old_dupes = dupes
         self._fitted = True
 
     def candidate_scores(self) -> numpy.typing.NDArray[numpy.float64]:
