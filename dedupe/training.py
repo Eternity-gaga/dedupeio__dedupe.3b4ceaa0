@@ -68,11 +68,11 @@ class BlockLearner(ABC):
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
+            raise ValueError("candidate_type is not valid")
+        else:
             candidate_cover = self.random_forest_candidates(
                 match_cover, comparison_cover
             )
-        else:
-            raise ValueError("candidate_type is not valid")
 
         final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
 
@@ -130,10 +130,6 @@ class BlockLearner(ABC):
 
             for _ in range(K):
                 next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
 
                 covered_comparisons &= comparison_cover[next_predicate]
                 candidate.cover_count = len(covered_comparisons)
@@ -332,9 +328,6 @@ class InfiniteSet:
 class Resampler:
     def __init__(self, sequence: Sequence[int]):
         sampled = random.choices(sequence, k=len(sequence))
-
-        c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
