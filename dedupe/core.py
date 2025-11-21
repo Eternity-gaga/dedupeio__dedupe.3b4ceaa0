@@ -143,13 +143,7 @@ def scoreDuplicates(
     )
     map_processes = [Process(target=score_records) for _ in range(n_map_processes)]
 
-    for process in map_processes:
-        process.start()
-
     fillQueue(record_pairs_queue, record_pairs, n_map_processes)
-
-    for process in map_processes:
-        process.join()
 
     try:
         exc = exception_queue.get_nowait()
