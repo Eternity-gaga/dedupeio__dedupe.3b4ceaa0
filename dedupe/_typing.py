@@ -94,11 +94,27 @@ FeaturizerFunction = Callable[
 class Classifier(Protocol):
     """Takes an array of pairwise distances and computes the likelihood they are a pair."""
 
-    def fit(self, X: numpy.typing.NDArray[numpy.float64], y: LabelsLike) -> None: ...
+    def fit(self, X: numpy.typing.NDArray[numpy.float64], y: LabelsLike
+        ) ->None:
+        """Train the classifier on the given feature matrix X and labels y.
+        
+        Args:
+            X: Feature matrix of shape (n_samples, n_features)
+            y: Labels of shape (n_samples,) where values are 0 or 1
+        """
+        pass
 
-    def predict_proba(
-        self, X: numpy.typing.NDArray[numpy.float64]
-    ) -> numpy.typing.NDArray[numpy.float64]: ...
+    def predict_proba(self, X: numpy.typing.NDArray[numpy.float64]
+        ) ->numpy.typing.NDArray[numpy.float64]:
+        """Predict class probabilities for samples in X.
+        
+        Args:
+            X: Feature matrix of shape (n_samples, n_features)
+            
+        Returns:
+            Array of shape (n_samples,) containing probability estimates
+        """
+        pass
 
 
 class ClosableJoinable(Protocol):
