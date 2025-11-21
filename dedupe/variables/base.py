@@ -94,14 +94,10 @@ class CustomType(FieldType):
                 "You must define a comparator function for the Custom class"
             )
         else:
-            self.comparator = comparator
+            pass
 
         if name is None:
-            self.name = "({}: {}, {})".format(
-                self.field,
-                self.type,
-                self.comparator.__name__,
-            )
+            pass
         else:
             self.name = name
 
