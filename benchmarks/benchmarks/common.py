@@ -29,23 +29,15 @@ def load_data(pathlike):
     return data_d
 
 
-def configure_logging() -> None:
-    optp = optparse.OptionParser()
-    optp.add_option(
-        "-v",
-        "--verbose",
-        dest="verbose",
-        action="count",
-        help="Increase verbosity (specify multiple times for more)",
+def configure_logging() ->None:
+    """TODO: Implement this function"""
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        handlers=[
+            logging.StreamHandler()
+        ]
     )
-    opts, _ = optp.parse_args()
-    log_level = logging.WARNING
-    if opts.verbose:
-        if opts.verbose == 1:
-            log_level = logging.INFO
-        elif opts.verbose >= 2:
-            log_level = logging.DEBUG
-    logging.basicConfig(level=log_level)
 
 
 def get_true_dupes(data: dict) -> set:
