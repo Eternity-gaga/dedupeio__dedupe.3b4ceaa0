@@ -186,10 +186,18 @@ class Fingerprinter:
                 predicate.index = index
                 predicate.bust_cache()
 
-    def index_all(self, data: Data) -> None:
+    def index_all(self, data: Data) ->None:
+        """Index all fields in the data that are used by the fingerprinter's predicates"""
         for field in self.index_fields:
-            unique_fields = {record[field] for record in data.values() if record[field]}
-            self.index(unique_fields, field)
+            # Get all unique non-empty values for this field from the data
+            unique_values = set()
+            for record in data.values():
+                value = record.get(field)
+                if value:
+                    unique_values.add(value)
+            # Index these values for the field
+            if unique_values:
+                self.index(unique_values, field)
 
 
 def extractIndices(
