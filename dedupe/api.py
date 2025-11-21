@@ -739,10 +739,6 @@ class GazetteerMatching(Matching):
         self.indexed_data.update(data)
 
     @overload
-    def unindex(self, data: DataInt) -> None:  # pragma: no cover
-        ...
-
-    @overload
     def unindex(self, data: DataStr) -> None:  # pragma: no cover
         ...
 
@@ -998,30 +994,6 @@ class GazetteerMatching(Matching):
     def _format_search_results(
         self, search_d: DataInt, results: ArrayLinks
     ) -> LookupResultsInt: ...
-
-    @overload
-    def _format_search_results(
-        self, search_d: DataStr, results: ArrayLinks
-    ) -> LookupResultsStr: ...
-
-    def _format_search_results(self, search_d, results):
-        seen: set[RecordID] = set()
-
-        for result in results:
-            a: RecordID | None = None
-            b: RecordID
-            score: float
-            prepared_result: list[tuple[RecordID, float]] = []
-            for (a, b), score in result:
-                prepared_result.append((b, score))
-
-            assert a is not None
-
-            yield a, tuple(prepared_result)
-            seen.add(a)
-
-        for k in search_d.keys() - seen:
-            yield k, ()
 
 
 class StaticMatching(Matching):
