@@ -245,32 +245,6 @@ class SearchPredicate(IndexPredicate):
         self, record: RecordDict, target: bool = False, **kwargs
     ) -> frozenset[str]:
         column = record[self.field]
-        if column:
-            if (column, target) in self._cache:
-                return self._cache[(column, target)]
-
-            # we need to check for the index here, instead of the very
-            # beginning because freezing predicates removes the index
-            try:
-                assert self.index is not None
-            except AssertionError:
-                raise NoIndexError(
-                    "Attempting to block with an index "
-                    "predicate without indexing records",
-                    record,
-                )
-
-            doc = self.preprocess(column)
-
-            if target:
-                centers = [self.index._doc_to_id[doc]]
-            else:
-                centers = self.index.search(doc, self.threshold)
-            result = frozenset(str(center) for center in centers)
-            self._cache[(column, target)] = result
-            return result
-        else:
-            return frozenset()
 
 
 class TfidfPredicate(IndexPredicate):
