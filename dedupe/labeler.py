@@ -125,7 +125,6 @@ class BlockLearner(Learner):
         if not self._fitted:
             raise ValueError("Must call fit() before candidate_scores()")
         if self._cached_scores is None:
-            labels = self._predict(self.candidates)
             self._cached_scores = numpy.array(labels).reshape(-1, 1)
 
         return self._cached_scores
