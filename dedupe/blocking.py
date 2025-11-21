@@ -37,7 +37,6 @@ class Fingerprinter:
     """Takes in a record and returns all blocks that record belongs to"""
 
     def __init__(self, predicates: Iterable[dedupe.predicates.Predicate]) -> None:
-        self.predicates = predicates
 
         self.index_fields: dict[str, IndexList]
         self.index_fields = defaultdict(index_list)
