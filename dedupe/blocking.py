@@ -141,7 +141,6 @@ class Fingerprinter:
                    indexing
 
         """
-        indices = extractIndices(self.index_fields[field])
 
         for doc in docs:
             if doc:
@@ -153,7 +152,6 @@ class Fingerprinter:
 
             for predicate in self.index_fields[field][index_type]:
                 logger.debug("Canopy: %s", str(predicate))
-                predicate.index = index
                 predicate.bust_cache()
 
     def unindex(self, docs: Docs, field: str) -> None:
