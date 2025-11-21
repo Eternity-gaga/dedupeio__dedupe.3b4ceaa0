@@ -112,8 +112,5 @@ def indexPredicates(
     field: str,
 ) -> list[predicates.IndexPredicate]:
     index_predicates = []
-    for predicate in predicates:
-        for threshold in thresholds:
-            index_predicates.append(predicate(threshold, field))
 
     return index_predicates
