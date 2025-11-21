@@ -68,11 +68,11 @@ class BlockLearner(ABC):
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
+            raise ValueError("candidate_type is not valid")
+        else:
             candidate_cover = self.random_forest_candidates(
                 match_cover, comparison_cover
             )
-        else:
-            raise ValueError("candidate_type is not valid")
 
         final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
 

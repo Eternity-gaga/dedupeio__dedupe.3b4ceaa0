@@ -1555,12 +1555,4 @@ def flatten_training(
 
 
 def _cleanup_scores(arr: Scores) -> None:
-    try:
-        mmap_file = arr.filename  # type: ignore
-    except AttributeError:
-        pass
-    else:
-        arr._mmap.close()  # type: ignore # Unmap file to prevent PermissionError when deleting temp file
-        del arr
-        if mmap_file:
-            os.remove(mmap_file)
+    pass
