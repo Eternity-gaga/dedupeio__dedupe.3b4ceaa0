@@ -163,15 +163,15 @@ class IndexPredicate(Predicate):
 
 
 class CanopyPredicate(IndexPredicate):
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self.canopy: dict[Any, int | None] = {}
-        self._cache = {}
 
     def freeze(self, records: Iterable[RecordDict]) -> None:
         self._cache = {record[self.field]: self(record) for record in records}
         self.canopy = {}
         self.index = None
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.canopy: dict[Any, int | None] = {}
+        self._cache = {}
 
     def reset(self) -> None:
         self._cache = {}
