@@ -68,11 +68,11 @@ class BlockLearner(ABC):
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
+            raise ValueError("candidate_type is not valid")
+        else:
             candidate_cover = self.random_forest_candidates(
                 match_cover, comparison_cover
             )
-        else:
-            raise ValueError("candidate_type is not valid")
 
         final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
 
@@ -157,27 +157,6 @@ class BlockLearner(ABC):
             ]
 
         for predicate in predicates:
-            try:
-                coverage = frozenset(
-                    i
-                    for i, (record_1, record_2) in enumerate(pairs)
-                    if not predicate(record_1).isdisjoint(
-                        predicate(record_2, target=True)
-                    )
-                )
-            except AttributeError:
-                warn(
-                    f"the predicate {predicate.__name__} is not returning "
-                    "a frozen set, this will soon be required behaviour",
-                    DeprecationWarning,
-                )
-                coverage = frozenset(
-                    i
-                    for i, (record_1, record_2) in enumerate(pairs)
-                    if not frozenset(predicate(record_1)).isdisjoint(
-                        predicate(record_2, target=True)
-                    )
-                )
             if coverage:
                 predicate_cover[predicate] = coverage
 
@@ -334,7 +313,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) + 2
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():

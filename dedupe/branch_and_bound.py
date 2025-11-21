@@ -10,7 +10,10 @@ Partial = Tuple[Predicate, ...]
 
 
 def _reachable(dupe_cover: Mapping[Any, frozenset[int]]) -> int:
-    return len(frozenset.union(*dupe_cover.values())) if dupe_cover else 0
+    """Calculate the maximum number of unique elements that can be covered by the union of all sets in the mapping."""
+    if not dupe_cover:
+        return 0
+    return len(frozenset.union(*dupe_cover.values()))
 
 
 def _remove_dominated(coverage: Cover, dominator: Predicate) -> Cover:
@@ -70,16 +73,6 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
             }
 
             reachable = _reachable(candidates) + covered
-
-            if candidates and reachable >= target:
-                order_by = functools.partial(_order_by, candidates)
-                best = max(candidates, key=order_by)
-
-                reduced = _remove_dominated(candidates, best)
-                to_explore.append((reduced, partial))
-
-                remaining = _uncovered_by(candidates, candidates[best])
-                to_explore.append((remaining, partial + (best,)))
 
         elif score < cheapest_score:
             cheapest = partial

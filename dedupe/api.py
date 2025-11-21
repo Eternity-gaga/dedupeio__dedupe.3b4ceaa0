@@ -1072,18 +1072,7 @@ class StaticMatching(Matching):
                 "if you have recently upgraded dedupe."
             )
         except ModuleNotFoundError as exc:
-            if "No module named 'rlr'" in str(exc):
-                raise SettingsFileLoadingException(
-                    "This settings file was created with a previous "
-                    "version of dedupe that used the 'rlr' library. "
-                    "To continue to use this settings file, you need "
-                    "install that library: `pip install rlr`"
-                )
-            else:
-                raise SettingsFileLoadingException(
-                    "Something has gone wrong with loading the settings file. "
-                    "Try deleting the file"
-                ) from exc
+            pass
         except:  # noqa: E722
             raise SettingsFileLoadingException(
                 "Something has gone wrong with loading the settings file. "
@@ -1555,12 +1544,4 @@ def flatten_training(
 
 
 def _cleanup_scores(arr: Scores) -> None:
-    try:
-        mmap_file = arr.filename  # type: ignore
-    except AttributeError:
-        pass
-    else:
-        arr._mmap.close()  # type: ignore # Unmap file to prevent PermissionError when deleting temp file
-        del arr
-        if mmap_file:
-            os.remove(mmap_file)
+    pass
