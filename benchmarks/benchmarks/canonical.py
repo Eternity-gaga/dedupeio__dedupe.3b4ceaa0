@@ -34,27 +34,6 @@ class Canonical:
     def run(self, use_settings=False):
         deduper: dedupe.StaticDedupe | dedupe.Dedupe
 
-        if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                deduper = dedupe.StaticDedupe(f)
-
-        else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
-
-            deduper = dedupe.Dedupe(variables, num_cores=5)
-            deduper.prepare_training(
-                self.data, training_file=self.training_pairs_filelike, sample_size=10000
-            )
-            deduper.train(index_predicates=True)
-            with open(self.settings_file, "wb") as f:
-                deduper.write_settings(f)
-
         return deduper.partition(self.data, threshold=0.5)
 
     def time_run(self):
