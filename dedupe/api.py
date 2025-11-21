@@ -208,7 +208,6 @@ class DedupeMatching(IntegralMatching):
 
     @staticmethod
     def _add_singletons(all_ids, clusters):
-        singletons = set(all_ids)
 
         for record_ids, score in clusters:
             singletons.difference_update(record_ids)
