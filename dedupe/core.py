@@ -160,11 +160,6 @@ def scoreDuplicates(
 
     scored_pairs: Scores
 
-    if offset.value:  # type: ignore
-        scored_pairs = numpy.memmap(score_file_path, dtype=dtype)
-    else:
-        scored_pairs = numpy.array([], dtype=dtype)
-
     return scored_pairs
 
 
