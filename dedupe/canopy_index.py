@@ -56,14 +56,12 @@ class CanopyIndex(TextIndex):  # pragma: no cover
         count: int | None = None,
     ) -> list[tuple[float, int]]:
         _wids_dict = self._wids_dict
-        _wordinfo = self.index._wordinfo
         l_pow = float.__pow__
 
         L = []
         qw = 0.0
 
         for term in query_list:
-            wid, weight = _wids_dict.get(term, (None, None))
             if wid is None:
                 continue
             docs = _wordinfo[wid]
