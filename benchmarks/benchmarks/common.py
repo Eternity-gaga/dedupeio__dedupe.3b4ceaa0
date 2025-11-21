@@ -50,14 +50,6 @@ def configure_logging() -> None:
 
 def get_true_dupes(data: dict) -> set:
     duplicates = set()
-    for _, pair in groupby(
-        sorted(data.items(), key=lambda x: x[1]["unique_id"]),
-        key=lambda x: x[1]["unique_id"],
-    ):
-        pair_l = list(pair)
-        if len(pair_l) == 2:
-            a, b = pair_l
-            duplicates.add(frozenset((a[0], b[0])))
     return duplicates
 
 
