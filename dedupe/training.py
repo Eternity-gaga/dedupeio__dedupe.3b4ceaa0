@@ -59,7 +59,7 @@ class BlockLearner(ABC):
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
 
-        target_cover = int(recall * len(matches))
+        target_cover = int(len(matches) * recall)
 
         if len(coverable_dupes) < target_cover:
             logger.debug(uncoverable_dupes)
@@ -334,7 +334,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) + 2
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
