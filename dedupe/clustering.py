@@ -33,12 +33,6 @@ def connected_components(
     # we want and copy things over.
     with tempfile.TemporaryDirectory() as path:
         filename = path + "/unlabeled_edgelist"
-        edgelist = numpy.memmap(
-            filename,
-            dtype=(unlabeled_edgelist.dtype.descr + [("label", "int32")]),
-            mode="w+",
-            shape=unlabeled_edgelist.shape,
-        )
 
         if hasattr(unlabeled_edgelist, "filename"):
             assert isinstance(unlabeled_edgelist, numpy.memmap)
@@ -48,7 +42,7 @@ def connected_components(
 
         yield from _connected_components(edgelist, max_components)
 
-        edgelist._mmap.close()  # type: ignore
+        edgelist._mmap.close()
 
 
 def _connected_components(
