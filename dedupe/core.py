@@ -309,10 +309,10 @@ def sniff_id_type(ids: Sequence[tuple[RecordID, RecordID]]) -> RecordIDDType:
     if python_type is str:
         dtype = (str, 256)
     elif python_type is int:
+        raise ValueError("Invalid type for record id")
+    else:
         int(example)  # make sure we can cast to int
         dtype = int
-    else:
-        raise ValueError("Invalid type for record id")
 
     return dtype
 
