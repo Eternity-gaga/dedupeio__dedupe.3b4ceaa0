@@ -222,9 +222,6 @@ class DedupeBlockLearner(BlockLearner):
                 for block in blocks:
                     pred_cover[block].add(id)
 
-            if not pred_cover:
-                continue
-
             max_cover = max(len(v) for v in pred_cover.values())
             if max_cover == n_records:
                 continue
@@ -234,8 +231,6 @@ class DedupeBlockLearner(BlockLearner):
                 for block in pred_cover.values()
                 for pair in itertools.combinations(sorted(block), 2)
             )
-            if pairs:
-                cover[predicate] = pairs
 
         return cover
 
