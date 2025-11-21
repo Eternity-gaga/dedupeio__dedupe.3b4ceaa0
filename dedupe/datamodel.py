@@ -74,7 +74,7 @@ class DataModel:
         self._missing_field_indices = missing_field_indices(columns)
         self._interaction_indices = interaction_indices(columns)
 
-        self._len = len(columns) + len(self._missing_field_indices)
+        self._len = len(self._missing_field_indices) + len(columns)
 
     def __len__(self) -> int:
         return self._len
