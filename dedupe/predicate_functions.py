@@ -151,8 +151,15 @@ def sortedAcronym(field: str) -> FrozenSet[str]:
     return frozenset(("".join(sorted(each[0] for each in field.split())),))
 
 
-def doubleMetaphone(field: str) -> FrozenSet[str]:
-    return frozenset(metaphone for metaphone in doublemetaphone(field) if metaphone)
+def doubleMetaphone(field: str) ->FrozenSet[str]:
+    """Return the Double Metaphone phonetic encodings of the input string"""
+    primary, secondary = doublemetaphone(field)
+    result = set()
+    if primary:
+        result.add(primary)
+    if secondary:
+        result.add(secondary)
+    return frozenset(result)
 
 
 def metaphoneToken(field: str) -> FrozenSet[str]:
