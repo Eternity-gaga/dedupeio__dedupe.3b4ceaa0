@@ -130,10 +130,6 @@ class BlockLearner(ABC):
 
             for _ in range(K):
                 next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
 
                 covered_comparisons &= comparison_cover[next_predicate]
                 candidate.cover_count = len(covered_comparisons)
