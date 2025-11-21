@@ -39,10 +39,8 @@ def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> st
     return centroid
 
 
-def breakCentroidTie(
-    attribute_variants: Sequence[str],
-    min_dist_indices: numpy.typing.NDArray[numpy.int_],
-) -> str:
+def breakCentroidTie(attribute_variants: Sequence[str], min_dist_indices:
+    numpy.typing.NDArray[numpy.int_]) ->str:
     """
     Finds centroid when there are multiple values w/ min avg distance
     (e.g. any dupe cluster of 2) right now this selects the first
@@ -50,7 +48,15 @@ def breakCentroidTie(
     by selecting the longest string
 
     """
-    return attribute_variants[min_dist_indices[0]]
+    tied_values = [attribute_variants[i] for i in min_dist_indices]
+    # Find the longest string among tied values
+    max_length = -1
+    longest_string = ""
+    for value in tied_values:
+        if len(value) > max_length:
+            max_length = len(value)
+            longest_string = value
+    return longest_string
 
 
 def getCanonicalRep(record_cluster: Sequence[RecordDict]) -> Mapping[str, str]:
@@ -67,10 +73,7 @@ def getCanonicalRep(record_cluster: Sequence[RecordDict]) -> Mapping[str, str]:
     for key in keys:
         key_values = []
         for record in record_cluster:
-            # assume non-empty values always better than empty value
-            # for canonical record
-            if record.get(key):
-                key_values.append(record[key])
+            pass
         if key_values:
             canonical_rep[key] = getCentroid(key_values, affine)
         else:

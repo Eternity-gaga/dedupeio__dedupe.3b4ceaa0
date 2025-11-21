@@ -18,7 +18,3 @@ class PriceType(FieldType):
     def comparator(price_1: int | float, price_2: int | float) -> float:
         if price_1 <= 0:
             return numpy.nan
-        elif price_2 <= 0:
-            return numpy.nan
-        else:
-            return abs(numpy.log10(price_1) - numpy.log10(price_2))
