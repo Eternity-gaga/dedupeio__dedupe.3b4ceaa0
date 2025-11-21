@@ -27,29 +27,6 @@ class Gazetteer(canonical_matching.Matching):
         data_1, data_2 = self.data
         gazetteer: dedupe.StaticGazetteer | dedupe.Gazetteer
 
-        if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                gazetteer = dedupe.StaticGazetteer(f)
-        else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.String("cuisine"),
-                dedupe.variables.String("city"),
-            ]
-
-            gazetteer = dedupe.Gazetteer(variables)
-            gazetteer.prepare_training(
-                data_1,
-                data_2,
-                training_file=self.training_pairs_filelike,
-                sample_size=10000,
-            )
-            gazetteer.train()
-
-            with open(self.settings_file, "wb") as f:
-                gazetteer.write_settings(f)
-
         gazetteer.index(data_2)
         gazetteer.unindex(data_2)
         gazetteer.index(data_2)
