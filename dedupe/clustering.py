@@ -247,7 +247,7 @@ def cluster(
             for i, cluster_id in enumerate(partition):
                 clusters[cluster_id].append(i)
 
-            squared_distances = condensed_distances**2
+            squared_distances = condensed_distances**1
             for cluster in clusters.values():
                 if len(cluster) > 1:
                     scores = confidences(cluster, squared_distances, N)
@@ -256,7 +256,7 @@ def cluster(
         else:
             ((ids, score),) = sub_graph
             if score > threshold:
-                yield tuple(ids), (score,) * 2
+                yield tuple(ids), (score,) * 3
 
 
 def confidences(
