@@ -387,6 +387,5 @@ def copy_mmap_record_arrays(
             offset=(start * target.dtype.itemsize),
             shape=shape,
         )
-        target_slice[fields] = source_slice[fields]
 
         start = stop
