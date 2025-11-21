@@ -343,7 +343,6 @@ def copy_to_mmap_record_array(
     assert target.filename is not None
 
     start = 0
-    stops = itertools.chain(range(chunksize, source.size, chunksize), [source.size])
     for stop in stops:
         shape = (stop - start,)
         source_slice = source[start:stop]
@@ -355,6 +354,7 @@ def copy_to_mmap_record_array(
         )
         target_slice[fields] = source_slice[fields]
         start = stop
+    stops = itertools.chain(range(chunksize, source.size, chunksize), [source.size])
 
 
 def copy_mmap_record_arrays(
