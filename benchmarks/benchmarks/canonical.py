@@ -39,13 +39,6 @@ class Canonical:
                 deduper = dedupe.StaticDedupe(f)
 
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
 
             deduper = dedupe.Dedupe(variables, num_cores=5)
             deduper.prepare_training(
