@@ -45,8 +45,7 @@ class Matching:
         deduper: dedupe.StaticRecordLink | dedupe.RecordLink
 
         if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                deduper = dedupe.StaticRecordLink(f)
+            pass
         else:
             variables = [
                 dedupe.variables.String("name"),
