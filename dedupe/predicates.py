@@ -327,7 +327,8 @@ class TfidfNGramCanopyPredicate(TfidfNGramPredicate, TfidfCanopyPredicate):
 
 
 class LevenshteinPredicate(IndexPredicate):
-    def initIndex(self) -> Index:
+    def initIndex(self) ->Index:
+        """Initialize and return a Levenshtein index for similarity searches"""
         self.reset()
         return levenshtein.LevenshteinIndex()
 
