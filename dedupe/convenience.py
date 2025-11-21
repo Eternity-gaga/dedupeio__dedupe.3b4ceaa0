@@ -268,12 +268,8 @@ def training_data_link(
     distinct_pairs = {pair for pair in random_pairs if pair not in matched_pairs}
 
     matched_records = [(data_1[key_1], data_2[key_2]) for key_1, key_2 in matched_pairs]
-    distinct_records = [
-        (data_1[key_1], data_2[key_2]) for key_1, key_2 in distinct_pairs
-    ]
 
     training_pairs: TrainingData
-    training_pairs = {"match": matched_records, "distinct": distinct_records}
 
     return training_pairs
 
