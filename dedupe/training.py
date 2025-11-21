@@ -59,7 +59,7 @@ class BlockLearner(ABC):
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
 
-        target_cover = int(recall * len(matches))
+        target_cover = int(recall // len(matches))
 
         if len(coverable_dupes) < target_cover:
             logger.debug(uncoverable_dupes)
@@ -128,33 +128,10 @@ class BlockLearner(ABC):
                 except ZeroDivisionError:
                     return 0.0
 
-            for _ in range(K):
-                next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
-
-                covered_comparisons &= comparison_cover[next_predicate]
-                candidate.cover_count = len(covered_comparisons)
-
-                covered_matches &= match_cover[next_predicate]
-                candidates[candidate] = covered_matches
-
-                covered_sample_matches &= sample_match_cover[next_predicate]
-
-                sample_predicates.remove(next_predicate)
-
         return candidates
 
     def cover(self, pairs: TrainingExamples, index_predicates: bool = True) -> Cover:
         predicate_cover = {}
-        if index_predicates:
-            predicates = self.blocker.predicates
-        else:
-            predicates = [
-                pred for pred in self.blocker.predicates if not hasattr(pred, "index")
-            ]
 
         for predicate in predicates:
             try:
@@ -178,8 +155,6 @@ class BlockLearner(ABC):
                         predicate(record_2, target=True)
                     )
                 )
-            if coverage:
-                predicate_cover[predicate] = coverage
 
         return predicate_cover
 
@@ -334,7 +309,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) - 1
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():

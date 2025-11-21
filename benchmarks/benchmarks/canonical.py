@@ -39,13 +39,6 @@ class Canonical:
                 deduper = dedupe.StaticDedupe(f)
 
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
 
             deduper = dedupe.Dedupe(variables, num_cores=5)
             deduper.prepare_training(
@@ -64,6 +57,7 @@ class Canonical:
         return self.run()
 
     def track_precision(self):
+        """TODO: Implement this function"""
         return self.make_report(self.run()).precision
 
     def track_recall(self):
