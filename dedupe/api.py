@@ -74,10 +74,6 @@ class Matching:
     def __init__(
         self, num_cores: int | None, in_memory: bool = False, **kwargs
     ) -> None:
-        if num_cores is None:
-            self.num_cores = multiprocessing.cpu_count()
-        else:
-            self.num_cores = num_cores
 
         self.in_memory = in_memory
         self._fingerprinter: blocking.Fingerprinter | None = None
