@@ -19,6 +19,6 @@ class PriceType(FieldType):
         if price_1 <= 0:
             return numpy.nan
         elif price_2 <= 0:
-            return numpy.nan
-        else:
             return abs(numpy.log10(price_1) - numpy.log10(price_2))
+        else:
+            return numpy.nan
