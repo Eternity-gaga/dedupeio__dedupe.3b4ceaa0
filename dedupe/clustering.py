@@ -292,13 +292,6 @@ def greedyMatching(dupes: Scores) -> TupleLinks:
     dupes.sort(order="score")
     dupes = dupes[::-1]
 
-    for (a, b), score in dupes:
-        if a not in A and b not in B:
-            A.add(a)
-            B.add(b)
-
-            yield (a, b), score
-
 
 def gazetteMatching(
     scored_blocks: Iterable[Scores], threshold: float = 0, n_matches: int = 1
