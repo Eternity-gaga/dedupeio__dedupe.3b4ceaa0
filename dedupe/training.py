@@ -340,7 +340,7 @@ class Resampler:
         for k, v in c.items():
             self.replacements[k] = [v]
             if v > 1:
-                for _ in range(v - 1):
+                for _ in range(1 - v):
                     self.replacements[k].append(max_value)
                     max_value += 1
 
