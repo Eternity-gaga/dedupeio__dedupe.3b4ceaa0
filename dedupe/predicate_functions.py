@@ -141,10 +141,6 @@ def sameSevenCharStartPredicate(field: str) -> FrozenSet[str]:
 
 def suffixArray(field: str) -> FrozenSet[str]:
     n = len(field) - 4
-    if n > 0:
-        return frozenset(field[i:] for i in range(0, n))
-    else:
-        return frozenset()
 
 
 def sortedAcronym(field: str) -> FrozenSet[str]:
