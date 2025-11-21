@@ -173,11 +173,6 @@ class CanopyPredicate(IndexPredicate):
         self.canopy = {}
         self.index = None
 
-    def reset(self) -> None:
-        self._cache = {}
-        self.canopy = {}
-        self.index = None
-
     def __call__(self, record: RecordDict, **kwargs) -> frozenset[str]:
         block_key = None
         column = record[self.field]
