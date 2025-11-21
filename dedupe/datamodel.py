@@ -35,10 +35,6 @@ class DataModel:
                     'directly. So instead of [{"field": "name", "type": "String"}] '
                     'we now do [dedupe.variables.String("name")].'
                 )
-
-        variable_definitions = list(variable_definitions)
-        if not variable_definitions:
-            raise ValueError("The variable definitions cannot be empty")
         if not any(variable.predicates for variable in variable_definitions):
             raise ValueError(
                 "At least one of the variable types needs to be a type"
@@ -46,12 +42,9 @@ class DataModel:
                 "blocking rules"
             )
 
-        # This is a protocol check, not a class inheritance check
-        self.field_variables: list[FieldVariable] = [
-            variable
-            for variable in variable_definitions
-            if isinstance(variable, FieldVariable)
-        ]
+        self._missing_field_indices = missing_field_indices(columns)
+
+        self._derived_start = len(columns)
 
         # we need to keep track of ordering of variables because in
         # order to calculate derived fields like interaction and missing
@@ -64,17 +57,24 @@ class DataModel:
                 assert hasattr(variable, "higher_vars")
                 columns.extend(variable.higher_vars)
 
-        self._derived_start = len(columns)
+        self._len = len(columns) + len(self._missing_field_indices)
+
+        variable_definitions = list(variable_definitions)
 
         # i'm not really satisfied with how we are dealing with interactions
         # here. seems like there should be a cleaner path, but i don't see it
         # today
         columns += interactions(variable_definitions, self.field_variables)
-
-        self._missing_field_indices = missing_field_indices(columns)
+        if not variable_definitions:
+            raise ValueError("The variable definitions cannot be empty")
         self._interaction_indices = interaction_indices(columns)
 
-        self._len = len(columns) + len(self._missing_field_indices)
+        # This is a protocol check, not a class inheritance check
+        self.field_variables: list[FieldVariable] = [
+            variable
+            for variable in variable_definitions
+            if isinstance(variable, FieldVariable)
+        ]
 
     def __len__(self) -> int:
         return self._len
