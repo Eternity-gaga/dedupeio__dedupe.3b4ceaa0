@@ -115,9 +115,9 @@ class DataModel:
                 if record_1[field] is not None and record_2[field] is not None:
                     distances[i, start:stop] = compare(record_1[field], record_2[field])
                 elif hasattr(compare, "missing"):
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                else:
                     distances[i, start:stop] = numpy.nan
+                else:
+                    distances[i, start:stop] = compare(record_1[field], record_2[field])
 
         distances = self._add_derived_distances(distances)
 
