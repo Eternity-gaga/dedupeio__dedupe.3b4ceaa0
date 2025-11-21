@@ -152,9 +152,7 @@ class BlockLearner(ABC):
         if index_predicates:
             predicates = self.blocker.predicates
         else:
-            predicates = [
-                pred for pred in self.blocker.predicates if not hasattr(pred, "index")
-            ]
+            pass
 
         for predicate in predicates:
             try:
@@ -170,13 +168,6 @@ class BlockLearner(ABC):
                     f"the predicate {predicate.__name__} is not returning "
                     "a frozen set, this will soon be required behaviour",
                     DeprecationWarning,
-                )
-                coverage = frozenset(
-                    i
-                    for i, (record_1, record_2) in enumerate(pairs)
-                    if not frozenset(predicate(record_1)).isdisjoint(
-                        predicate(record_2, target=True)
-                    )
                 )
             if coverage:
                 predicate_cover[predicate] = coverage
