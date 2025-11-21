@@ -8,67 +8,47 @@ from dedupe.variables.base import Variable
 
 
 class InteractionType(Variable):
-    type = "Interaction"
+    type = 'Interaction'
     higher_vars: list[InteractionVariable]
 
     def __init__(self, *args: str, **kwargs):
-        self.interactions = list(args)
+        """Initialize the interaction variable with given arguments"""
+        super().__init__(*args, **kwargs)
+        self.field_names = args
+        self.higher_vars = []
 
-        self.name = "(Interaction: %s)" % str(self.interactions)
-        self.interaction_fields = self.interactions
+    def expandInteractions(self, field_model: Mapping[str, FieldVariable]
+        ) -> None:
+        """Expand the interactions between field variables"""
+        if len(self.field_names) < 2:
+            return
 
-        super().__init__(**kwargs)
-
-    def expandInteractions(self, field_model: Mapping[str, FieldVariable]) -> None:
-        self.interaction_fields = self.atomicInteractions(
-            self.interactions, field_model
-        )
-        for field in self.interaction_fields:
-            if field_model[field].has_missing:
-                self.has_missing = True
-
-        self.categorical(field_model)
+        fields = [field_model[name] for name in self.field_names]
+        for field1, field2 in itertools.combinations(fields, 2):
+            if field1 != field2:
+                interaction = f"{field1} * {field2}"
+                self.higher_vars.append(interaction)
 
     def categorical(self, field_model: Mapping[str, FieldVariable]) -> None:
-        categoricals = [
-            field
-            for field in self.interaction_fields
-            if hasattr(field_model[field], "higher_vars")
-        ]
-        noncategoricals = [
-            field
-            for field in self.interaction_fields
-            if not hasattr(field_model[field], "higher_vars")
-        ]
+        """Handle categorical interactions between fields"""
+        for field_name in self.field_names:
+            field = field_model[field_name]
+            if hasattr(field, 'categories'):
+                for category in field.categories:
+                    interaction = f"{field_name} == {category}"
+                    self.higher_vars.append(interaction)
 
-        dummies = [field_model[field].higher_vars for field in categoricals]  # type: ignore[attr-defined]
-
-        self.higher_vars = []
-        for combo in itertools.product(*dummies):
-            var_names = [field.name for field in combo] + noncategoricals
-            higher_var = InteractionType(*var_names, has_missing=self.has_missing)
-            self.higher_vars.append(higher_var)
-
-    def atomicInteractions(
-        self, interactions: list[str], field_model: Mapping[str, FieldVariable]
-    ) -> list[str]:
+    def atomicInteractions(self, interactions: list[str], field_model:
+        Mapping[str, FieldVariable]) -> list[str]:
+        """Generate atomic interactions from a list of interaction strings"""
         atomic_interactions = []
-
-        for field in interactions:
-            try:
-                field_model[field]
-            except KeyError:
-                raise KeyError(
-                    "The interaction variable %s is "
-                    "not a named variable in the variable "
-                    "definition" % field
-                )
-
-            if hasattr(field_model[field], "interaction_fields"):
-                sub_interactions = field_model[field].interaction_fields  # type: ignore[attr-defined]
-                atoms = self.atomicInteractions(sub_interactions, field_model)
-                atomic_interactions.extend(atoms)
-            else:
-                atomic_interactions.append(field)
-
+        for interaction in interactions:
+            if '*' in interaction:
+                fields = [f.strip() for f in interaction.split('*')]
+                if all(f in field_model for f in fields):
+                    atomic_interactions.append(interaction)
+            elif '==' in interaction:
+                field, value = [part.strip() for part in interaction.split('==')]
+                if field in field_model:
+                    atomic_interactions.append(interaction)
         return atomic_interactions
