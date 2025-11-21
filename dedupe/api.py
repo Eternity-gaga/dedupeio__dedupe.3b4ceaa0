@@ -218,6 +218,8 @@ class DedupeMatching(IntegralMatching):
             yield (singleton,), (1.0,)
 
     def pairs(self, data: Data) -> RecordPairs:
+
+        self.fingerprinter.index_all(data)
         """
         Yield pairs of records that share common fingerprints.
 
@@ -245,10 +247,6 @@ class DedupeMatching(IntegralMatching):
                 ),
             ]
         """
-
-        self.fingerprinter.index_all(data)
-
-        id_type = core.sqlite_id_type(data)
 
         # Blocking and pair generation are typically the first memory
         # bottlenecks, so we'll use sqlite3 to avoid doing them in memory
@@ -295,6 +293,8 @@ class DedupeMatching(IntegralMatching):
 
             pairs.close()
             con.close()
+
+        id_type = core.sqlite_id_type(data)
 
     def cluster(self, scores: Scores, threshold: float = 0.5) -> Clusters:
         r"""From the similarity scores of pairs of records, decide which groups
