@@ -25,15 +25,19 @@ def hint_tuples(item: Any) -> Any:
 
 
 class TupleEncoder(json.JSONEncoder):
+
     def encode(self, obj: Any) -> Any:
+        """Convert the object to JSON format with tuple handling"""
         return super().encode(hint_tuples(obj))
 
     def iterencode(self, obj: Any, _one_shot: bool = False) -> Iterator[str]:
-        return super().iterencode(hint_tuples(obj))
+        """Iteratively convert the object to JSON format with tuple handling"""
+        return super().iterencode(hint_tuples(obj), _one_shot)
 
     def default(self, python_object: Any) -> Any:
-        if isinstance(python_object, frozenset):
-            return {"__class__": "frozenset", "__value__": list(python_object)}
+        """Handle objects that JSON can't serialize by default"""
+        if isinstance(python_object, tuple):
+            return {"__class__": "tuple", "__value__": python_object}
         return super().default(python_object)
 
 
