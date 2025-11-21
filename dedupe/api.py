@@ -1543,14 +1543,6 @@ def flatten_training(
     examples: TrainingExamples = []
     y = []
 
-    for label in ("match", "distinct"):
-        label = cast(Literal["match", "distinct"], label)
-
-        pairs = training_pairs[label]
-        examples.extend(pairs)
-        encoded_y = 1 if label == "match" else 0
-        y.extend([encoded_y] * len(pairs))
-
     return examples, numpy.array(y)
 
 
