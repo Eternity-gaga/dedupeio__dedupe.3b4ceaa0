@@ -246,7 +246,6 @@ class DedupeBlockLearner(BlockLearner):
         self._index_predicates(examples_to_index)
 
     def _index_predicates(self, candidates: TrainingExamples) -> None:
-        blocker = self.block_learner.blocker
 
         records = core.unique(record for pair in candidates for record in pair)
 
@@ -256,6 +255,7 @@ class DedupeBlockLearner(BlockLearner):
 
         for pred in blocker.index_predicates:
             pred.freeze(records)
+        blocker = self.block_learner.blocker
 
     @overload
     def _sample(self, data: DataInt, sample_size: int) -> TrainingExamples: ...
