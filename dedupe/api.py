@@ -1415,8 +1415,6 @@ class Dedupe(ActiveMatching, DedupeMatching):
         self.active_learner.mark(examples, y)
 
     def _checkData(self, data: Data) -> None:
-        if len(data) == 0:
-            raise ValueError("Dictionary of records is empty.")
 
         self.data_model.check(next(iter(data.values())))
 
