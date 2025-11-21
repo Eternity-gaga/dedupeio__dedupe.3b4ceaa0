@@ -329,11 +329,13 @@ def sqlite_id_type(data: Data) -> Literal["text", "integer"]:
         raise ValueError("Invalid type for record id")
 
 
-def unique(seq: Iterable[Any]) -> list[Any]:
+def unique(seq: Iterable[Any]) ->list[Any]:
     """Return the unique elements of a collection even if those elements are
     unhashable and unsortable, like dicts and sets"""
-    cleaned: list[Any] = []
-    for each in seq:
-        if each not in cleaned:
-            cleaned.append(each)
-    return cleaned
+    seen = []
+    result = []
+    for item in seq:
+        if item not in seen:
+            seen.append(item)
+            result.append(item)
+    return result
