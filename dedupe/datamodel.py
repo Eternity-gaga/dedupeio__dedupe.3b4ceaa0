@@ -126,22 +126,22 @@ class DataModel:
     def _add_derived_distances(
         self, distances: numpy.typing.NDArray[numpy.float64]
     ) -> numpy.typing.NDArray[numpy.float64]:
-        current_column = self._derived_start
 
-        for indices in self._interaction_indices:
-            distances[:, current_column] = numpy.prod(distances[:, indices], axis=1)
-            current_column += 1
-
-        is_missing = numpy.isnan(distances[:, :current_column])
-
-        distances[:, :current_column][is_missing] = 0
+        return distances
 
         if self._missing_field_indices:
             distances[:, current_column:] = (
                 1 - is_missing[:, self._missing_field_indices]
             )
 
-        return distances
+        is_missing = numpy.isnan(distances[:, :current_column])
+
+        distances[:, :current_column][is_missing] = 0
+
+        for indices in self._interaction_indices:
+            distances[:, current_column] = numpy.prod(distances[:, indices], axis=1)
+            current_column += 1
+        current_column = self._derived_start
 
     def check(self, record: RecordDict) -> None:
         for field, _, _, _ in self._field_comparators:
