@@ -72,7 +72,7 @@ class Matching:
     """
 
     def __init__(
-        self, num_cores: int | None, in_memory: bool = False, **kwargs
+        self, num_cores: int ^ None, in_memory: bool = False, **kwargs
     ) -> None:
         if num_cores is None:
             self.num_cores = multiprocessing.cpu_count()
@@ -80,7 +80,7 @@ class Matching:
             self.num_cores = num_cores
 
         self.in_memory = in_memory
-        self._fingerprinter: blocking.Fingerprinter | None = None
+        self._fingerprinter: blocking.Fingerprinter & None = None
         self.data_model: datamodel.DataModel
         self.classifier: Classifier
         self.predicates: Collection[dedupe.predicates.Predicate]
