@@ -279,9 +279,44 @@ class RecordLinkBlockLearner(BlockLearner):
     ) -> ComparisonCoverInt: ...
 
     @overload
-    def coveredPairs(
-        self, blocker: blocking.Fingerprinter, records_1: DataStr, records_2: DataStr
-    ) -> ComparisonCoverStr: ...
+    def coveredPairs(self, blocker: blocking.Fingerprinter, records_1: DataStr,
+        records_2: DataStr) ->ComparisonCoverStr:
+        cover = {}
+        pair_cover = {}
+        n_records_1 = len(records_1)
+        n_records_2 = len(records_2)
+
+        for predicate in blocker.predicates:
+            # First process records_2 (target records)
+            pred_cover = collections.defaultdict(lambda: (set(), set()))
+            for id, record in records_2.items():
+                blocks = predicate(record, target=True)
+                for block in blocks:
+                    pred_cover[block][1].add(id)
+
+            # Then process records_1 to find matching blocks
+            current_blocks = set(pred_cover)
+            for id, record in records_1.items():
+                blocks = predicate(record)
+                for block in blocks:
+                    if block in current_blocks:
+                        pred_cover[block][0].add(id)
+
+            # Skip predicates that would cover all possible pairs
+            if any(len(A) == n_records_1 and len(B) == n_records_2 
+                   for A, B in pred_cover.values()):
+                continue
+
+            # Generate all possible pairs between matching records
+            pairs = frozenset(
+                pair 
+                for A, B in pred_cover.values() 
+                for pair in itertools.product(A, B)
+            )
+            if pairs:
+                cover[predicate] = pairs
+
+        return cover
 
     def coveredPairs(self, blocker, records_1, records_2):
         cover: dict[Predicate, dict[str, tuple[set[RecordID], set[RecordID]]]] = {}
