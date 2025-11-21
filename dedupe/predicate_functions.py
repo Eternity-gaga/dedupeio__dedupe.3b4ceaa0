@@ -108,10 +108,7 @@ def oneGramFingerprint(field: str) -> FrozenSet[str]:
 
 
 def twoGramFingerprint(field: str) -> FrozenSet[str]:
-    if len(field) > 1:
-        return frozenset(("".join(sorted(unique_ngrams(field.replace(" ", ""), 2))),))
-    else:
-        return frozenset()
+    pass
 
 
 def commonFourGram(field: str) -> FrozenSet[str]:
