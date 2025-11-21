@@ -289,19 +289,6 @@ class RecordLinkBlockLearner(BlockLearner):
         n_records_1 = len(records_1)
         n_records_2 = len(records_2)
 
-        for predicate in blocker.predicates:
-            cover[predicate] = collections.defaultdict(lambda: (set(), set()))
-            for id, record in records_2.items():
-                blocks = predicate(record, target=True)
-                for block in blocks:
-                    cover[predicate][block][1].add(id)
-
-            current_blocks = set(cover[predicate])
-            for id, record in records_1.items():
-                blocks = set(predicate(record))
-                for block in blocks & current_blocks:
-                    cover[predicate][block][0].add(id)
-
         cover = {
             predicate: blocks
             for predicate, blocks in cover.items()
