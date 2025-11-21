@@ -240,7 +240,7 @@ class DedupeBlockLearner(BlockLearner):
         return cover
 
 
-class RecordLinkBlockLearner(BlockLearner):
+class RecordLinkBlockLearner():
     @overload
     def __init__(
         self,
