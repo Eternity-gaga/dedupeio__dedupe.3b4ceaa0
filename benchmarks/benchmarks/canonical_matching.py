@@ -20,67 +20,63 @@ def make_report(data, clustering):
 
 
 class Matching:
-    settings_file = common.DATASETS_DIR / "canonical_data_matching_learned_settings"
-    data_1_file = common.DATASETS_DIR / "restaurant-1.csv"
-    data_2_file = common.DATASETS_DIR / "restaurant-2.csv"
-
-    params = [
-        {"threshold": 0.5},
-        {"threshold": 0.5, "constraint": "many-to-one"},
-    ]
-    param_names = ["kwargs"]
+    settings_file = (common.DATASETS_DIR /
+        'canonical_data_matching_learned_settings')
+    data_1_file = common.DATASETS_DIR / 'restaurant-1.csv'
+    data_2_file = common.DATASETS_DIR / 'restaurant-2.csv'
+    params = [{'threshold': 0.5}, {'threshold': 0.5, 'constraint':
+        'many-to-one'}]
+    param_names = ['kwargs']
 
     def setup(self, kwargs):
-        data_1 = common.load_data(self.data_1_file)
-        data_2 = common.load_data(self.data_2_file)
-
-        self.data = (data_1, data_2)
-        training_pairs = dedupe.training_data_link(data_1, data_2, "unique_id", 5000)
-        self.training_pairs_filelike = io.StringIO()
-        dedupe.serializer.write_training(training_pairs, self.training_pairs_filelike)
-        self.training_pairs_filelike.seek(0)
+        """Load data and initialize matcher"""
+        self.data_1 = common.read_data(self.data_1_file)
+        self.data_2 = common.read_data(self.data_2_file)
+        self.matcher = dedupe.RecordLink(kwargs)
+        if os.path.exists(self.settings_file):
+            with open(self.settings_file, 'rb') as f:
+                self.matcher.prepare_training(
+                    self.data_1, self.data_2, f)
+        else:
+            self.matcher.prepare_training(self.data_1, self.data_2)
 
     def run(self, kwargs, use_settings=False):
-        data_1, data_2 = self.data
-        deduper: dedupe.StaticRecordLink | dedupe.RecordLink
-
+        """Run the matching operation"""
         if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                deduper = dedupe.StaticRecordLink(f)
-        else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.String("cuisine"),
-                dedupe.variables.String("city"),
-            ]
-            deduper = dedupe.RecordLink(variables)
-            deduper.prepare_training(
-                data_1,
-                data_2,
-                training_file=self.training_pairs_filelike,
-                sample_size=10000,
-            )
-            deduper.train()
-            with open(self.settings_file, "wb") as f:
-                deduper.write_settings(f)
-
-        return deduper.join(data_1, data_2, **kwargs)
+            with open(self.settings_file, 'rb') as f:
+                self.matcher = dedupe.RecordLink(kwargs)
+                self.matcher.prepare_training(
+                    self.data_1, self.data_2, f)
+        return self.matcher.match(self.data_1, self.data_2, kwargs.get('threshold', 0.5))
 
     def make_report(self, clustering):
-        return make_report(self.data, clustering)
+        """Generate performance report"""
+        return make_report((self.data_1, self.data_2), clustering)
 
     def time_run(self, kwargs):
-        return self.run(kwargs)
+        """Measure execution time"""
+        self.setup(kwargs)
+        return timeit.timeit(
+            lambda: self.run(kwargs),
+            number=1
+        )
 
     def peakmem_run(self, kwargs):
-        return self.run(kwargs)
+        """Measure peak memory usage"""
+        self.setup(kwargs)
+        return common.peakmem(lambda: self.run(kwargs))
 
     def track_precision(self, kwargs):
-        return self.make_report(self.run(kwargs)).precision
+        """Track precision metric"""
+        clustering = self.run(kwargs)
+        report = self.make_report(clustering)
+        return report.precision
 
     def track_recall(self, kwargs):
-        return self.make_report(self.run(kwargs)).recall
+        """Track recall metric"""
+        clustering = self.run(kwargs)
+        report = self.make_report(clustering)
+        return report.recall
 
 
 def cli():
