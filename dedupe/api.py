@@ -369,6 +369,113 @@ class RecordLinkMatching(IntegralMatching):
     Use RecordLinkMatching when you have two datasets that you want to merge
     """
 
+    def many_to_one(self, scores: Scores, threshold: float = 0.0) -> ArrayLinks:
+        """
+        From the similarity scores of pairs of records, decide which
+        pairs refer to the same entity.
+
+        Every record in data_1 can match at most one record from
+        data_2, but more than one record from data_1 can match to the same
+        record in data_2. See
+        https://en.wikipedia.org/wiki/Surjective_function
+
+        This method is good for when data_2 is a lookup table and data_1
+        is messy, such as geocoding or matching against golden records.
+
+        Yields pairs of record ids with a confidence score as a float
+        between 0 and 1. The record_ids within the pair should refer to the
+        same entity and the confidence score is the estimated probability that
+        the records refer to the same entity.
+
+        Args:
+            scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
+                    ('score', 'f4')]` where dtype is either a str
+                    or int, and score is a number between 0 and
+                    1. The 'pairs' column contains pairs of ids of
+                    the records compared and the 'score' column
+                    should contains the similarity score for that
+                    pair of records.
+
+            threshold: Number between 0 and 1. We
+                       will consider records as potential
+                       duplicates if the predicted probability of
+                       being a duplicate is above the threshold.
+
+                       Lowering the number will increase recall, raising it
+                       will increase precision
+
+        Examples:
+            >>> pairs = matcher.pairs(data)
+            >>> scores = matcher.scores(pairs, threshold=0.5)
+            >>> links = matcher.many_to_one(scores)
+            >>> print(list(links))
+            [
+                ((1, 2), 0.790),
+                ((4, 5), 0.720),
+                ((7, 2), 0.623),
+                ((10, 11), 0.899)
+             ]
+        """
+
+        logger.debug("matching done, begin clustering")
+
+        yield from clustering.pair_gazette_matching(scores, threshold, 1)
+
+    def one_to_one(self, scores: Scores, threshold: float = 0.0) -> TupleLinks:
+        """From the similarity scores of pairs of records, decide which
+        pairs refer to the same entity.
+
+        Every record in data_1 can match at most one record from
+        data_2 and every record from data_2 can match at most one
+        record from data_1. See
+        https://en.wikipedia.org/wiki/Injective_function.
+
+        This method is good for when both data_1 and data_2 are from
+        different sources and you are interested in matching across
+        the sources. If, individually, data_1 or data_2 have many duplicates
+        you will not get good matches.
+
+        Yields pairs of record ids with a confidence score as a float
+        between 0 and 1. The record_ids within the pair should refer to the
+        same entity and the confidence score is the estimated probability that
+        the records refer to the same entity.
+
+        Args:
+            scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
+                    ('score', 'f4')]` where dtype is either a str
+                    or int, and score is a number between 0 and
+                    1. The 'pairs' column contains pairs of ids of
+                    the records compared and the 'score' column
+                    should contains the similarity score for that
+                    pair of records.
+
+            threshold: Number between 0 and 1. We
+                       will consider records as potential
+                       duplicates if the predicted probability of
+                       being a duplicate is above the threshold.
+
+                       Lowering the number will increase recall, raising it
+                       will increase precision
+
+
+        Examples:
+            >>> pairs = matcher.pairs(data)
+            >>> scores = matcher.scores(pairs, threshold=0.5)
+            >>> links = matcher.one_to_one(scores)
+            >>> list(links)
+            [
+                ((1, 2), 0.790),
+                ((4, 5), 0.720),
+                ((10, 11), 0.899)
+            ]
+        """
+        if threshold:
+            scores = scores[scores["score"] > threshold]
+
+        logger.debug("matching done, begin clustering")
+
+        yield from clustering.greedyMatching(scores)
+
     def pairs(self, data_1: Data, data_2: Data) -> RecordPairs:
         """
         Yield pairs of records that share common fingerprints.
@@ -551,113 +658,6 @@ class RecordLinkMatching(IntegralMatching):
         links_evaluated: Links = list(links)  # type: ignore[assignment]
         _cleanup_scores(pair_scores)
         return links_evaluated
-
-    def one_to_one(self, scores: Scores, threshold: float = 0.0) -> TupleLinks:
-        """From the similarity scores of pairs of records, decide which
-        pairs refer to the same entity.
-
-        Every record in data_1 can match at most one record from
-        data_2 and every record from data_2 can match at most one
-        record from data_1. See
-        https://en.wikipedia.org/wiki/Injective_function.
-
-        This method is good for when both data_1 and data_2 are from
-        different sources and you are interested in matching across
-        the sources. If, individually, data_1 or data_2 have many duplicates
-        you will not get good matches.
-
-        Yields pairs of record ids with a confidence score as a float
-        between 0 and 1. The record_ids within the pair should refer to the
-        same entity and the confidence score is the estimated probability that
-        the records refer to the same entity.
-
-        Args:
-            scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
-                    ('score', 'f4')]` where dtype is either a str
-                    or int, and score is a number between 0 and
-                    1. The 'pairs' column contains pairs of ids of
-                    the records compared and the 'score' column
-                    should contains the similarity score for that
-                    pair of records.
-
-            threshold: Number between 0 and 1. We
-                       will consider records as potential
-                       duplicates if the predicted probability of
-                       being a duplicate is above the threshold.
-
-                       Lowering the number will increase recall, raising it
-                       will increase precision
-
-
-        Examples:
-            >>> pairs = matcher.pairs(data)
-            >>> scores = matcher.scores(pairs, threshold=0.5)
-            >>> links = matcher.one_to_one(scores)
-            >>> list(links)
-            [
-                ((1, 2), 0.790),
-                ((4, 5), 0.720),
-                ((10, 11), 0.899)
-            ]
-        """
-        if threshold:
-            scores = scores[scores["score"] > threshold]
-
-        logger.debug("matching done, begin clustering")
-
-        yield from clustering.greedyMatching(scores)
-
-    def many_to_one(self, scores: Scores, threshold: float = 0.0) -> ArrayLinks:
-        """
-        From the similarity scores of pairs of records, decide which
-        pairs refer to the same entity.
-
-        Every record in data_1 can match at most one record from
-        data_2, but more than one record from data_1 can match to the same
-        record in data_2. See
-        https://en.wikipedia.org/wiki/Surjective_function
-
-        This method is good for when data_2 is a lookup table and data_1
-        is messy, such as geocoding or matching against golden records.
-
-        Yields pairs of record ids with a confidence score as a float
-        between 0 and 1. The record_ids within the pair should refer to the
-        same entity and the confidence score is the estimated probability that
-        the records refer to the same entity.
-
-        Args:
-            scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
-                    ('score', 'f4')]` where dtype is either a str
-                    or int, and score is a number between 0 and
-                    1. The 'pairs' column contains pairs of ids of
-                    the records compared and the 'score' column
-                    should contains the similarity score for that
-                    pair of records.
-
-            threshold: Number between 0 and 1. We
-                       will consider records as potential
-                       duplicates if the predicted probability of
-                       being a duplicate is above the threshold.
-
-                       Lowering the number will increase recall, raising it
-                       will increase precision
-
-        Examples:
-            >>> pairs = matcher.pairs(data)
-            >>> scores = matcher.scores(pairs, threshold=0.5)
-            >>> links = matcher.many_to_one(scores)
-            >>> print(list(links))
-            [
-                ((1, 2), 0.790),
-                ((4, 5), 0.720),
-                ((7, 2), 0.623),
-                ((10, 11), 0.899)
-             ]
-        """
-
-        logger.debug("matching done, begin clustering")
-
-        yield from clustering.pair_gazette_matching(scores, threshold, 1)
 
 
 class GazetteerMatching(Matching):
@@ -1554,13 +1554,14 @@ def flatten_training(
     return examples, numpy.array(y)
 
 
-def _cleanup_scores(arr: Scores) -> None:
-    try:
-        mmap_file = arr.filename  # type: ignore
-    except AttributeError:
-        pass
-    else:
-        arr._mmap.close()  # type: ignore # Unmap file to prevent PermissionError when deleting temp file
-        del arr
-        if mmap_file:
-            os.remove(mmap_file)
+def _cleanup_scores(arr: Scores) ->None:
+    """Clean up memory used by a Scores array
+    
+    Args:
+        arr: A numpy structured array containing score data to be cleaned up
+    """
+    if arr is not None and hasattr(arr, 'base'):
+        # If the array is a view, clean up its base if possible
+        if arr.base is not None:
+            del arr.base
+    del arr

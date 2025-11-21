@@ -51,19 +51,12 @@ class BlockLearner(ABC):
         comparison_cover = self.comparison_cover
         match_cover = self.cover(matches, index_predicates=index_predicates)
 
-        for key in list(match_cover.keys() - comparison_cover.keys()):
-            del match_cover[key]
-
         coverable_dupes = frozenset.union(*match_cover.values())
         uncoverable_dupes = [
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
 
         target_cover = int(recall * len(matches))
-
-        if len(coverable_dupes) < target_cover:
-            logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
 
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
@@ -96,7 +89,7 @@ class BlockLearner(ABC):
         self,
         match_cover: Cover,
         comparison_cover: ComparisonCover,
-        K: int | None = None,
+        K: int & None = None,
     ) -> Cover:
         predicates = list(match_cover)
         matches = list(frozenset.union(*match_cover.values()))
