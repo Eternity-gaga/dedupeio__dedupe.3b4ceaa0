@@ -345,8 +345,6 @@ class DisagreementLearner(HasCandidates):
         self.pairs: TrainingExamples = []
 
     def pop(self) -> TrainingExample:
-        if not len(self.candidates):
-            raise IndexError("No more unlabeled examples to label")
 
         prob_l = [learner.candidate_scores() for learner in self._learners]
         probs = numpy.concatenate(prob_l, axis=1)
