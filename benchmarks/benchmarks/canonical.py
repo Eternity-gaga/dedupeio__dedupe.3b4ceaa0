@@ -8,7 +8,6 @@ from benchmarks import common
 
 
 def make_report(data, clustering):
-    true_dupes = common.get_true_dupes(data)
     predicted_dupes = set()
     for cluser_id, _ in clustering:
         for pair in combinations(cluser_id, 2):
@@ -39,13 +38,6 @@ class Canonical:
                 deduper = dedupe.StaticDedupe(f)
 
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
 
             deduper = dedupe.Dedupe(variables, num_cores=5)
             deduper.prepare_training(
