@@ -128,10 +128,6 @@ class DataModel:
     ) -> numpy.typing.NDArray[numpy.float64]:
         current_column = self._derived_start
 
-        for indices in self._interaction_indices:
-            distances[:, current_column] = numpy.prod(distances[:, indices], axis=1)
-            current_column += 1
-
         is_missing = numpy.isnan(distances[:, :current_column])
 
         distances[:, :current_column][is_missing] = 0
