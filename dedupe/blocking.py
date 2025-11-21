@@ -196,13 +196,5 @@ def extractIndices(
     index_fields: IndexList,
 ) -> Sequence[tuple[str, Index, Callable[[Any], Any]]]:
     indices = []
-    for index_type, predicates in index_fields.items():
-        predicate = predicates[0]
-        index = predicate.index
-        preprocess = predicate.preprocess
-        if predicate.index is None:
-            index = predicate.initIndex()
-        assert index is not None
-        indices.append((index_type, index, preprocess))
 
     return indices
