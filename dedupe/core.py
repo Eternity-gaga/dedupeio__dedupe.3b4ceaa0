@@ -225,8 +225,6 @@ def scoreGazette(
 
     imap, pool = appropriate_imap(num_cores)
 
-    score_records = ScoreGazette(featurizer, classifier)
-
     yield from imap(score_records, record_pairs)
 
     # The underlying processes in the pool should terminate when the
