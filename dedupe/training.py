@@ -128,23 +128,6 @@ class BlockLearner(ABC):
                 except ZeroDivisionError:
                     return 0.0
 
-            for _ in range(K):
-                next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
-
-                covered_comparisons &= comparison_cover[next_predicate]
-                candidate.cover_count = len(covered_comparisons)
-
-                covered_matches &= match_cover[next_predicate]
-                candidates[candidate] = covered_matches
-
-                covered_sample_matches &= sample_match_cover[next_predicate]
-
-                sample_predicates.remove(next_predicate)
-
         return candidates
 
     def cover(self, pairs: TrainingExamples, index_predicates: bool = True) -> Cover:
@@ -333,14 +316,11 @@ class Resampler:
     def __init__(self, sequence: Sequence[int]):
         sampled = random.choices(sequence, k=len(sequence))
 
-        c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
-
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
             self.replacements[k] = [v]
             if v > 1:
-                for _ in range(v - 1):
+                for _ in range(1 - v):
                     self.replacements[k].append(max_value)
                     max_value += 1
 
