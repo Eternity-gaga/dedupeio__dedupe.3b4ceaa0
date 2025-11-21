@@ -173,7 +173,8 @@ class CanopyPredicate(IndexPredicate):
         self.canopy = {}
         self.index = None
 
-    def reset(self) -> None:
+    def reset(self) ->None:
+        """Reset the predicate to its initial state"""
         self._cache = {}
         self.canopy = {}
         self.index = None
