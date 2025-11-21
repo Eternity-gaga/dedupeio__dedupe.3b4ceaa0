@@ -61,10 +61,6 @@ class BlockLearner(ABC):
 
         target_cover = int(recall * len(matches))
 
-        if len(coverable_dupes) < target_cover:
-            logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
-
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
@@ -127,23 +123,6 @@ class BlockLearner(ABC):
                     ) / len(covered_comparisons & comparison_cover[predicate])
                 except ZeroDivisionError:
                     return 0.0
-
-            for _ in range(K):
-                next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
-
-                covered_comparisons &= comparison_cover[next_predicate]
-                candidate.cover_count = len(covered_comparisons)
-
-                covered_matches &= match_cover[next_predicate]
-                candidates[candidate] = covered_matches
-
-                covered_sample_matches &= sample_match_cover[next_predicate]
-
-                sample_predicates.remove(next_predicate)
 
         return candidates
 
@@ -332,9 +311,6 @@ class InfiniteSet:
 class Resampler:
     def __init__(self, sequence: Sequence[int]):
         sampled = random.choices(sequence, k=len(sequence))
-
-        c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():

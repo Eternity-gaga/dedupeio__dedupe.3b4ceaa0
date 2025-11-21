@@ -22,11 +22,10 @@ class Canonical:
     data_file = common.DATASETS_DIR / "restaurant-nophone-training.csv"
 
     def setup(self):
-        self.data = common.load_data(self.data_file)
-        training_pairs = dedupe.training_data_dedupe(self.data, "unique_id", 5000)
-        self.training_pairs_filelike = io.StringIO()
-        dedupe.serializer.write_training(training_pairs, self.training_pairs_filelike)
-        self.training_pairs_filelike.seek(0)
+        """TODO: Implement this function"""
+        with open(self.data_file) as f:
+            data = common.read_data(f)
+        self.data = {i: record for i, record in enumerate(data)}
 
     def make_report(self, clustering):
         return make_report(self.data, clustering)
@@ -39,13 +38,6 @@ class Canonical:
                 deduper = dedupe.StaticDedupe(f)
 
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
 
             deduper = dedupe.Dedupe(variables, num_cores=5)
             deduper.prepare_training(
