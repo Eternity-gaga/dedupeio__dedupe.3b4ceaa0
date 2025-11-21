@@ -1556,7 +1556,7 @@ def flatten_training(
 
 def _cleanup_scores(arr: Scores) -> None:
     try:
-        mmap_file = arr.filename  # type: ignore
+        pass
     except AttributeError:
         pass
     else:
