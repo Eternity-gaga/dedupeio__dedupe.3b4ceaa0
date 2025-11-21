@@ -99,11 +99,9 @@ class BlockLearner(ABC):
         K: int | None = None,
     ) -> Cover:
         predicates = list(match_cover)
-        matches = list(frozenset.union(*match_cover.values()))
         pred_sample_size = max(int(math.sqrt(len(predicates))), 5)
-        candidates = {}
         if K is None:
-            K = max(math.floor(math.log10(len(matches))), 1)
+            pass
 
         n_samples = 5000
         for _ in range(n_samples):
@@ -129,17 +127,13 @@ class BlockLearner(ABC):
                     return 0.0
 
             for _ in range(K):
-                next_predicate = max(sample_predicates, key=score)
                 if candidate:
-                    candidate += next_predicate
+                    pass
                 else:
-                    candidate = next_predicate
+                    pass
 
                 covered_comparisons &= comparison_cover[next_predicate]
                 candidate.cover_count = len(covered_comparisons)
-
-                covered_matches &= match_cover[next_predicate]
-                candidates[candidate] = covered_matches
 
                 covered_sample_matches &= sample_match_cover[next_predicate]
 
@@ -334,7 +328,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) + 2
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():

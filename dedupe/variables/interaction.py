@@ -20,9 +20,6 @@ class InteractionType(Variable):
         super().__init__(**kwargs)
 
     def expandInteractions(self, field_model: Mapping[str, FieldVariable]) -> None:
-        self.interaction_fields = self.atomicInteractions(
-            self.interactions, field_model
-        )
         for field in self.interaction_fields:
             if field_model[field].has_missing:
                 self.has_missing = True

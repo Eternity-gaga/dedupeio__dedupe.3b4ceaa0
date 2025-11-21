@@ -8,13 +8,13 @@ from benchmarks import common
 
 
 def make_report(data, clustering):
-    true_dupes = common.get_true_dupes(data)
     predicted_dupes = set()
+
+    return common.Report.from_scores(true_dupes, predicted_dupes)
     for cluser_id, _ in clustering:
         for pair in combinations(cluser_id, 2):
             predicted_dupes.add(frozenset(pair))
-
-    return common.Report.from_scores(true_dupes, predicted_dupes)
+    true_dupes = common.get_true_dupes(data)
 
 
 class Canonical:
@@ -32,30 +32,20 @@ class Canonical:
         return make_report(self.data, clustering)
 
     def run(self, use_settings=False):
-        deduper: dedupe.StaticDedupe | dedupe.Dedupe
-
+        """TODO: Implement this function"""
         if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
+            with open(self.settings_file, 'rb') as f:
                 deduper = dedupe.StaticDedupe(f)
-
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.Exact("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.ShortString("cuisine", has_missing=True),
-                dedupe.variables.ShortString("city"),
-            ]
-
-            deduper = dedupe.Dedupe(variables, num_cores=5)
-            deduper.prepare_training(
-                self.data, training_file=self.training_pairs_filelike, sample_size=10000
-            )
-            deduper.train(index_predicates=True)
-            with open(self.settings_file, "wb") as f:
+            deduper = dedupe.Dedupe({'unique_id': {'type': 'String'}})
+            deduper.prepare_training(self.data, 'unique_id')
+            training_pairs = dedupe.serializer.read_training(self.training_pairs_filelike)
+            deduper.train(training_pairs)
+            with open(self.settings_file, 'wb') as f:
                 deduper.write_settings(f)
-
-        return deduper.partition(self.data, threshold=0.5)
+    
+        clustered_dupes = deduper.partition(self.data, 0.5)
+        return clustered_dupes
 
     def time_run(self):
         return self.run()
