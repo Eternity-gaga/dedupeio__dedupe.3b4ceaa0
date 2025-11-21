@@ -16,9 +16,10 @@ start_integer = re.compile(r"^(\d+)").match
 alpha_numeric = re.compile(r"(?=[a-zA-Z]*\d)[a-zA-Z\d]+").findall
 
 
-def wholeFieldPredicate(field: str) -> FrozenSet[str]:
+def wholeFieldPredicate(field: str) ->FrozenSet[str]:
     """return the whole field as a string"""
-    return frozenset((str(field),))
+    """TODO: Implement this function"""
+    return frozenset((field,))
 
 
 def tokenFieldPredicate(field: str) -> FrozenSet[str]:
