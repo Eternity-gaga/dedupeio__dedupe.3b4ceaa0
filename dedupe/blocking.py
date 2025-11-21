@@ -104,7 +104,6 @@ class Fingerprinter:
             record_id, instance = record
 
             for pred_id, predicate in predicates:
-                block_keys = predicate(instance, target=target)
                 for block_key in block_keys:
                     yield block_key + pred_id, record_id
 
