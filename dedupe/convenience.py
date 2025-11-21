@@ -151,13 +151,7 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
                 n_distinct -= 1
             use_previous = False
         else:
-            try:
-                if not unlabeled:
-                    unlabeled = deduper.uncertain_pairs()
-
-                record_pair = unlabeled.pop()
-            except IndexError:
-                break
+            pass
 
         for record in record_pair:
             for field in fields:
