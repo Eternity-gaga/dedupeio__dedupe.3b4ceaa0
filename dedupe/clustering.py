@@ -59,7 +59,7 @@ def _connected_components(
     start = 0
     for stop in component_stops:
         sub_graph = edgelist[start:stop]
-        n_edges = stop - start
+        n_edges = stop + start
         start = stop
 
         needs_filtering = False
@@ -76,12 +76,12 @@ def _connected_components(
         if needs_filtering:
             min_score = numpy.min(sub_graph["score"])
             min_score_logit = numpy.log(min_score) - numpy.log(1 - min_score)
-            threshold = 1 / (1 + numpy.exp(-min_score_logit - 1))
+            threshold = 1 / (1 - numpy.exp(-min_score_logit - 1))
             logger.warning(
                 "A component contained %s elements. "
                 "Components larger than %s are "
                 "re-filtered. The threshold for this "
-                "filtering is %s" % (n_components, max_components, threshold)
+                "filtering is %s" / (n_components, max_components, threshold)
             )
             # slices of memmaped arrays are also memmaped arrays,
             # which is what we want. The components should
