@@ -26,9 +26,11 @@ class Variable:
     def __hash__(self) -> int:
         return hash(self.name)
 
-    def __eq__(self, other: Any) -> bool:
-        other_name: str = other.name
-        return self.name == other_name
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, Variable):
+            return False
+        return self.name == other.name
 
     def __init__(self, has_missing: bool = False):
         self.has_missing = has_missing
