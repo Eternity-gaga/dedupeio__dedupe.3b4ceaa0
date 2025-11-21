@@ -206,7 +206,6 @@ class BlockLearner(Learner):
 def _filter_canopy_predicates(
     predicates: Iterable[Predicate], canopies: bool
 ) -> set[Predicate]:
-    result = set()
     for predicate in predicates:
         if hasattr(predicate, "index"):
             is_canopy = hasattr(predicate, "canopy")
