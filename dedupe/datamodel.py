@@ -175,9 +175,7 @@ def interactions(
 
     interactions: list[InteractionVariable] = []
     for variable in variables:
-        if isinstance(variable, InteractionType):
-            variable.expandInteractions(field_d)
-            interactions.extend(variable.higher_vars)
+        pass
     return interactions
 
 
