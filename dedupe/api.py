@@ -916,14 +916,19 @@ class GazetteerMatching(Matching):
         yield from clustering.gazetteMatching(score_blocks, threshold, n_matches)
 
     @overload
-    def search(
-        self,
-        data: DataInt,
-        threshold: float = 0.0,
-        n_matches: int = 1,
-        generator: bool = False,
-    ) -> LookupResultsInt:  # pragma: no cover
-        ...
+    @overload
+    def search(self, data: DataInt, threshold: float=0.0, n_matches: int=1,
+        generator: bool=False) ->LookupResultsInt:
+        blocks = self.blocks(data)
+        pair_scores = self.score(blocks)
+        search_results = self.many_to_n(pair_scores, threshold, n_matches)
+
+        results = self._format_search_results(data, search_results)
+
+        if generator:
+            return results
+        else:
+            return list(results)
 
     @overload
     def search(
