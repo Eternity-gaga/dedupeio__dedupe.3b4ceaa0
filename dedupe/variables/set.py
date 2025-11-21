@@ -25,12 +25,10 @@ class SetType(FieldType):
     )
     _index_thresholds = (0.2, 0.4, 0.6, 0.8)
 
-    def __init__(
-        self, field: str, corpus: Optional[Iterable[Collection[str]]] = None, **kwargs
-    ):
+    def __init__(self, field: str, corpus: Optional[Iterable[Collection[str]]]=
+        None, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(field, **kwargs)
-
-        if corpus is None:
-            corpus = []
-
-        self.comparator = CosineSetSimilarity(corpus)  # type: ignore[assignment]
+        self.field = field
+        self.corpus = corpus
+        self.comparator = CosineSetSimilarity(corpus)
