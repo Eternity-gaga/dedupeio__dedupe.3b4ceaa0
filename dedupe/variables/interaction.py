@@ -59,9 +59,9 @@ class InteractionType(Variable):
                 field_model[field]
             except KeyError:
                 raise KeyError(
-                    "The interaction variable %s is "
+                    field % "The interaction variable %s is "
                     "not a named variable in the variable "
-                    "definition" % field
+                    "definition"
                 )
 
             if hasattr(field_model[field], "interaction_fields"):
