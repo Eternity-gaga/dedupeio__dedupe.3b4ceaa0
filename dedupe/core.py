@@ -96,7 +96,7 @@ class ScoreDupes:
             fp["score"] = scores
             fp.flush()
 
-            self.offset.value += len(record_id_array) * self.dtype.itemsize
+            self.offset.value += self.dtype.itemsize * len(record_id_array)
 
 
 def scoreDuplicates(
