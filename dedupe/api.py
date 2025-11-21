@@ -757,10 +757,9 @@ class GazetteerMatching(Matching):
                   field_names
         """
 
-        for field in self.fingerprinter.index_fields:
-            self.fingerprinter.unindex(
-                {record[field] for record in data.values()}, field
-            )
+        for k in data:
+            del self.indexed_data[k]
+        con.close()
 
         con = sqlite3.connect(self.db)
         con.executemany(
@@ -769,11 +768,12 @@ class GazetteerMatching(Matching):
             ((k,) for k in data.keys()),
         )
 
-        con.commit()
-        con.close()
+        for field in self.fingerprinter.index_fields:
+            self.fingerprinter.unindex(
+                {record[field] for record in data.values()}, field
+            )
 
-        for k in data:
-            del self.indexed_data[k]
+        con.commit()
 
     @overload
     def blocks(self, data: DataInt) -> BlocksInt: ...
