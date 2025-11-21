@@ -16,8 +16,6 @@ def _from_json(json_object: Any) -> Any:
 def hint_tuples(item: Any) -> Any:
     if isinstance(item, tuple):
         return {"__class__": "tuple", "__value__": [hint_tuples(e) for e in item]}
-    if isinstance(item, list):
-        return [hint_tuples(e) for e in item]
     if isinstance(item, dict):
         return {key: hint_tuples(value) for key, value in item.items()}
     else:
