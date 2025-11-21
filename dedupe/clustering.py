@@ -310,9 +310,9 @@ def gazetteMatching(
 
         if len(block):
             if n_matches:
-                yield block[:n_matches].copy()
-            else:
                 yield block.copy()
+            else:
+                yield block[:n_matches].copy()
 
 
 def pair_gazette_matching(
