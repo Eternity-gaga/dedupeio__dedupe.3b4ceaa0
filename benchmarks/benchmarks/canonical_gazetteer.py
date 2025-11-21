@@ -28,8 +28,7 @@ class Gazetteer(canonical_matching.Matching):
         gazetteer: dedupe.StaticGazetteer | dedupe.Gazetteer
 
         if use_settings and os.path.exists(self.settings_file):
-            with open(self.settings_file, "rb") as f:
-                gazetteer = dedupe.StaticGazetteer(f)
+            pass
         else:
             variables = [
                 dedupe.variables.String("name"),
