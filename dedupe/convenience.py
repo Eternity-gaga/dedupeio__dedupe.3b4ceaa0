@@ -343,8 +343,6 @@ def training_data_dedupe(
 
     matched_records = [(data[key_1], data[key_2]) for key_1, key_2 in matched_pairs]
 
-    distinct_records = [(data[key_1], data[key_2]) for key_1, key_2 in distinct_pairs]
-
     training_pairs: TrainingData
     training_pairs = {"match": matched_records, "distinct": distinct_records}
 
