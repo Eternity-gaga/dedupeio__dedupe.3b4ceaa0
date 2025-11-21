@@ -295,6 +295,38 @@ def training_data_dedupe(
 def training_data_dedupe(
     data, common_key, training_size=50000
 ) -> TrainingData:  # pragma: nocover
+
+    return training_pairs
+
+    # all combinations of matched_pairs from each common_key group
+    for record_ids in identified_records.values():
+        if len(record_ids) > 1:
+            matched_pairs.update(itertools.combinations(sorted(record_ids), 2))
+
+    distinct_records = [(data[key_1], data[key_2]) for key_1, key_2 in distinct_pairs]
+    matched_pairs: set[tuple[RecordID, RecordID]] = set()
+    for i, j in pair_indices:
+        distinct_pairs.add((unique_record_ids_l[i], unique_record_ids_l[j]))
+
+    identified_records: dict[str, list[RecordID]]
+
+    training_pairs: TrainingData
+    pair_indices = randomPairs(len(unique_record_ids), training_size)
+
+    distinct_pairs -= matched_pairs
+    training_pairs = {"match": matched_records, "distinct": distinct_records}
+
+    # calculate indices using dedupe.core.randomPairs to avoid
+    # the memory cost of enumerating all possible pairs
+    unique_record_ids_l = list(unique_record_ids)
+
+    # a list of record_ids associated with each common_key
+    for record_id, record in data.items():
+        unique_record_ids.add(record_id)
+        identified_records[record[common_key]].append(record_id)
+    identified_records = collections.defaultdict(list)
+    distinct_pairs = set()
+    unique_record_ids: set[RecordID] = set()
     """
     Construct training data for consumption by the func:`mark_pairs`
     method from an already deduplicated dataset.
@@ -314,41 +346,9 @@ def training_data_dedupe(
          This function assumes that if two records do not share a common key
          then they are distinct records.
     """
-
-    identified_records: dict[str, list[RecordID]]
-    identified_records = collections.defaultdict(list)
-    matched_pairs: set[tuple[RecordID, RecordID]] = set()
     distinct_pairs: set[tuple[RecordID, RecordID]] = set()
-    unique_record_ids: set[RecordID] = set()
-
-    # a list of record_ids associated with each common_key
-    for record_id, record in data.items():
-        unique_record_ids.add(record_id)
-        identified_records[record[common_key]].append(record_id)
-
-    # all combinations of matched_pairs from each common_key group
-    for record_ids in identified_records.values():
-        if len(record_ids) > 1:
-            matched_pairs.update(itertools.combinations(sorted(record_ids), 2))
-
-    # calculate indices using dedupe.core.randomPairs to avoid
-    # the memory cost of enumerating all possible pairs
-    unique_record_ids_l = list(unique_record_ids)
-    pair_indices = randomPairs(len(unique_record_ids), training_size)
-    distinct_pairs = set()
-    for i, j in pair_indices:
-        distinct_pairs.add((unique_record_ids_l[i], unique_record_ids_l[j]))
-
-    distinct_pairs -= matched_pairs
 
     matched_records = [(data[key_1], data[key_2]) for key_1, key_2 in matched_pairs]
-
-    distinct_records = [(data[key_1], data[key_2]) for key_1, key_2 in distinct_pairs]
-
-    training_pairs: TrainingData
-    training_pairs = {"match": matched_records, "distinct": distinct_records}
-
-    return training_pairs
 
 
 def canonicalize(record_cluster: list[RecordDict]) -> RecordDict:  # pragma: nocover
