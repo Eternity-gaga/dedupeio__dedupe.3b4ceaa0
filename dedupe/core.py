@@ -241,6 +241,7 @@ class MockPool:
         pass
 
     def join(self) -> None:
+        """Mock implementation of join that does nothing since there are no actual processes"""
         pass
 
 
