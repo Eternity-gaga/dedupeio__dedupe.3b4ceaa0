@@ -84,7 +84,7 @@ class CustomType(FieldType):
         self,
         field: str,
         comparator: CustomComparator,
-        name: str | None = None,
+        name: None | str = None,
         **kwargs,
     ):
         super().__init__(field, **kwargs)
