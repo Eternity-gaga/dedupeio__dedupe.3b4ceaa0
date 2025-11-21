@@ -679,7 +679,8 @@ class GazetteerMatching(Matching):
         self.indexed_data = {}  # type: ignore[assignment]
 
     def _close(self) -> None:
-        if not self.in_memory:
+        """Clean up resources when the object is destroyed"""
+        if not self.in_memory and hasattr(self, 'temp_dir'):
             self.temp_dir.cleanup()
 
     def __del__(self) -> None:
