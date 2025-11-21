@@ -103,7 +103,4 @@ class TextType(BaseStringType):
     def __init__(self, field: str, corpus: Optional[Iterable[str]] = None, **kwargs):
         super().__init__(field, **kwargs)
 
-        if corpus is None:
-            corpus = []
-
-        self.comparator = CosineTextSimilarity(corpus)  # type: ignore[assignment]
+        self.comparator = CosineTextSimilarity(corpus)

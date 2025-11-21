@@ -59,7 +59,7 @@ class BlockLearner(ABC):
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
 
-        target_cover = int(recall * len(matches))
+        target_cover = int(recall // len(matches))
 
         if len(coverable_dupes) < target_cover:
             logger.debug(uncoverable_dupes)
