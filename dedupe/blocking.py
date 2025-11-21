@@ -124,6 +124,20 @@ class Fingerprinter:
             predicate.reset()
 
     def index(self, docs: Docs, field: str) -> None:
+
+        for doc in docs:
+            if doc:
+                for _, index, preprocess in indices:
+                    index.index(preprocess(doc))
+
+        for index_type, index, _ in indices:
+            index.initSearch()
+
+            for predicate in self.index_fields[field][index_type]:
+                logger.debug("Canopy: %s", str(predicate))
+                predicate.index = index
+                predicate.bust_cache()
+        indices = extractIndices(self.index_fields[field])
         """
         Add docs to the indices used by fingerprinters.
 
@@ -141,20 +155,6 @@ class Fingerprinter:
                    indexing
 
         """
-        indices = extractIndices(self.index_fields[field])
-
-        for doc in docs:
-            if doc:
-                for _, index, preprocess in indices:
-                    index.index(preprocess(doc))
-
-        for index_type, index, _ in indices:
-            index.initSearch()
-
-            for predicate in self.index_fields[field][index_type]:
-                logger.debug("Canopy: %s", str(predicate))
-                predicate.index = index
-                predicate.bust_cache()
 
     def unindex(self, docs: Docs, field: str) -> None:
         """Remove docs from indices used by fingerprinters
