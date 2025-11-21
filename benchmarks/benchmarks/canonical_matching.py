@@ -7,10 +7,24 @@ from benchmarks import common
 
 
 def get_true_dupes(data):
+    """TODO: Implement this function"""
     data_1, data_2 = data
-    all_data = data_1.copy()
-    all_data.update(data_2)
-    return common.get_true_dupes(all_data)
+    true_dupes = set()
+    
+    # Create a mapping from unique_id to records in data_2
+    data_2_by_id = {}
+    for record_id, record in data_2.items():
+        unique_id = record["unique_id"]
+        data_2_by_id.setdefault(unique_id, []).append(record_id)
+    
+    # Find matching records in data_1 and data_2
+    for record_id, record in data_1.items():
+        unique_id = record["unique_id"]
+        if unique_id in data_2_by_id:
+            for match_id in data_2_by_id[unique_id]:
+                true_dupes.add(frozenset({record_id, match_id}))
+    
+    return true_dupes
 
 
 def make_report(data, clustering):
