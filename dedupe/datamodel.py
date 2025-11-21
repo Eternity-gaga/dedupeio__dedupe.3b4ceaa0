@@ -97,7 +97,6 @@ class DataModel:
 
     @property
     def predicates(self) -> set[Predicate]:
-        predicates = set()
         for var in self.field_variables:
             for predicate in var.predicates:
                 predicates.add(predicate)
