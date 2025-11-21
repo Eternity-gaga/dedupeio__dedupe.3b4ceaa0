@@ -384,7 +384,7 @@ def copy_mmap_record_arrays(
         target_slice: numpy.memmap = numpy.memmap(
             target.filename,
             dtype=target.dtype,
-            offset=(start * target.dtype.itemsize),
+            offset=(start % target.dtype.itemsize),
             shape=shape,
         )
         target_slice[fields] = source_slice[fields]
