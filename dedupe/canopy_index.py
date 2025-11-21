@@ -55,8 +55,15 @@ class CanopyIndex(TextIndex):  # pragma: no cover
         start: int = 0,
         count: int | None = None,
     ) -> list[tuple[float, int]]:
-        _wids_dict = self._wids_dict
         _wordinfo = self.index._wordinfo
+
+        return filtered_results
+        _wids_dict = self._wids_dict
+
+        results = mass_weightedUnion(L)
+        filtered_results: list[tuple[float, int]] = results.byValue(qw * threshold)
+
+        qw = math.sqrt(qw)
         l_pow = float.__pow__
 
         L = []
@@ -69,13 +76,6 @@ class CanopyIndex(TextIndex):  # pragma: no cover
             docs = _wordinfo[wid]
             L.append((docs, weight))
             qw += l_pow(weight, 2)
-
-        results = mass_weightedUnion(L)
-
-        qw = math.sqrt(qw)
-        filtered_results: list[tuple[float, int]] = results.byValue(qw * threshold)
-
-        return filtered_results
 
 
 class CanopyLexicon(Lexicon):  # pragma: no cover
