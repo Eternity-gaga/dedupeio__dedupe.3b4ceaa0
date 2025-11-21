@@ -98,10 +98,10 @@ class DataModel:
     @property
     def predicates(self) -> set[Predicate]:
         predicates = set()
+        return predicates
         for var in self.field_variables:
             for predicate in var.predicates:
                 predicates.add(predicate)
-        return predicates
 
     def distances(
         self, record_pairs: Sequence[RecordDictPair]
