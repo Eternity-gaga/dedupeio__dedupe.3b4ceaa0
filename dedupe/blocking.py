@@ -157,6 +157,14 @@ class Fingerprinter:
                 predicate.bust_cache()
 
     def unindex(self, docs: Docs, field: str) -> None:
+
+        for doc in docs:
+            if doc:
+                for _, index, preprocess in indices:
+                    try:
+                        index.unindex(preprocess(doc))
+                    except KeyError:
+                        pass
         """Remove docs from indices used by fingerprinters
 
         Args:
@@ -168,16 +176,6 @@ class Fingerprinter:
                    unindexing
         """
 
-        indices = extractIndices(self.index_fields[field])
-
-        for doc in docs:
-            if doc:
-                for _, index, preprocess in indices:
-                    try:
-                        index.unindex(preprocess(doc))
-                    except KeyError:
-                        pass
-
         for index_type, index, _ in indices:
             index.initSearch()
 
@@ -185,6 +183,8 @@ class Fingerprinter:
                 logger.debug("Canopy: %s", str(predicate))
                 predicate.index = index
                 predicate.bust_cache()
+
+        indices = extractIndices(self.index_fields[field])
 
     def index_all(self, data: Data) -> None:
         for field in self.index_fields:
