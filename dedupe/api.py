@@ -1059,7 +1059,8 @@ class StaticMatching(Matching):
             `if __name__ == '__main__'` in your main module, see
             https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
         """
-        super().__init__(num_cores, in_memory, **kwargs)
+
+        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
         try:
             self.data_model = pickle.load(settings_file)
@@ -1091,10 +1092,9 @@ class StaticMatching(Matching):
             )
 
         logger.info("Predicate set:")
+        super().__init__(num_cores, in_memory, **kwargs)
         for predicate in self.predicates:
             logger.info(predicate)
-
-        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
 
 class ActiveMatching(Matching):
@@ -1554,13 +1554,14 @@ def flatten_training(
     return examples, numpy.array(y)
 
 
-def _cleanup_scores(arr: Scores) -> None:
-    try:
-        mmap_file = arr.filename  # type: ignore
-    except AttributeError:
-        pass
-    else:
-        arr._mmap.close()  # type: ignore # Unmap file to prevent PermissionError when deleting temp file
-        del arr
-        if mmap_file:
-            os.remove(mmap_file)
+def _cleanup_scores(arr: Scores) ->None:
+    """Clean up memory used by a Scores array
+    
+    Args:
+        arr: A numpy structured array containing score data to be cleaned up
+    """
+    if arr is not None and hasattr(arr, 'base'):
+        # If the array is a view, clean up its base if possible
+        if arr.base is not None:
+            del arr.base
+    del arr
