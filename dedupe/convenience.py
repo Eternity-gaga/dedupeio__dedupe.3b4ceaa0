@@ -130,8 +130,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
        > deduper.prepare_training(data)
        > dedupe.console_label(deduper)
     """
-
-    finished = False
     use_previous = False
     fields = unique(var.field for var in deduper.data_model.field_variables)
 
@@ -148,12 +146,11 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
             if label == "match":
                 n_match -= 1
             elif label == "distinct":
-                n_distinct -= 1
-            use_previous = False
+                pass
         else:
             try:
                 if not unlabeled:
-                    unlabeled = deduper.uncertain_pairs()
+                    pass
 
                 record_pair = unlabeled.pop()
             except IndexError:
@@ -175,7 +172,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
                 valid_responses = {"y", "n", "u", "f", "p"}
             else:
                 _print("(y)es / (n)o / (u)nsure / (f)inished")
-                valid_responses = {"y", "n", "u", "f"}
             user_input = input()
             if user_input in valid_responses:
                 valid_response = True
@@ -185,7 +181,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
             n_match += 1
         elif user_input == "n":
             labeled.insert(0, (record_pair, "distinct"))
-            n_distinct += 1
         elif user_input == "u":
             labeled.insert(0, (record_pair, "unsure"))
         elif user_input == "f":
