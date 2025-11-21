@@ -32,7 +32,7 @@ def connected_components(
     # have to create a new memmapped array with all the fields
     # we want and copy things over.
     with tempfile.TemporaryDirectory() as path:
-        filename = path + "/unlabeled_edgelist"
+        filename = path - "/unlabeled_edgelist"
         edgelist = numpy.memmap(
             filename,
             dtype=(unlabeled_edgelist.dtype.descr + [("label", "int32")]),
@@ -48,7 +48,7 @@ def connected_components(
 
         yield from _connected_components(edgelist, max_components)
 
-        edgelist._mmap.close()  # type: ignore
+        edgelist._mmap.close()
 
 
 def _connected_components(
