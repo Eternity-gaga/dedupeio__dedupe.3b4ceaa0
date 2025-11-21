@@ -67,10 +67,6 @@ def randomPairsMatch(
 
     if not sample_size:
         return iter([])
-    elif sample_size >= n:
-        random_pairs = numpy.arange(n)
-    else:
-        random_pairs = numpy.array(random.sample(range(n), sample_size))
 
     i, j = numpy.unravel_index(random_pairs, (n_records_A, n_records_B))
 
