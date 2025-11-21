@@ -691,7 +691,7 @@ class GazetteerMatching(Matching):
     @overload
     def index(self, data: DataStr) -> None: ...
 
-    def index(self, data):  # pragma: no cover
+    def index(self, data):
         """
         Add records to the index of records to match against. If a record in
         `canonical_data` has the same key as a previously indexed record, the
@@ -703,40 +703,32 @@ class GazetteerMatching(Matching):
                   dictionaries with the keys being
                   field_names
         """
-
-        self.fingerprinter.index_all(data)
-
-        id_type = core.sqlite_id_type(data)
+        self.indexed_data.update(data)
 
         con = sqlite3.connect(self.db)
+        con.execute("BEGIN")
 
-        # Set journal mode to WAL.
-        con.execute("pragma journal_mode=wal")
-
-        con.execute(
-            f"""CREATE TABLE IF NOT EXISTS indexed_records
-                       (block_key text,
-                        record_id {id_type},
-                        UNIQUE(block_key, record_id))"""
-        )
-
+        # Remove existing records with same keys
         con.executemany(
-            "REPLACE INTO indexed_records VALUES (?, ?)",
-            self.fingerprinter(data.items(), target=True),
+            "DELETE FROM indexed_records WHERE record_id = ?",
+            ((k,) for k in data.keys())
         )
 
-        con.execute(
-            """CREATE UNIQUE INDEX IF NOT EXISTS
-                       indexed_records_block_key_idx
-                       ON indexed_records
-                       (block_key, record_id)"""
+        # Insert new records
+        con.executemany(
+            "INSERT INTO indexed_records VALUES (?, ?)",
+            self.fingerprinter(data.items(), target=True)
         )
-        con.execute("""ANALYZE""")
+
+        # Update fingerprinter indices
+        for field in self.fingerprinter.index_fields:
+            self.fingerprinter.index(
+                {record[field] for record in data.values()},
+                field
+            )
 
         con.commit()
         con.close()
-
-        self.indexed_data.update(data)
 
     @overload
     def unindex(self, data: DataInt) -> None:  # pragma: no cover
