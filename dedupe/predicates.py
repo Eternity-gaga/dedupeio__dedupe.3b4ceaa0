@@ -34,8 +34,6 @@ def strip_punc(s: str) -> str:
 class NoIndexError(AttributeError):
     def __init__(self, *args) -> None:
         super().__init__(args[0])
-
-        self.failing_record = None
         if len(args) > 1:
             self.failing_record = args[1]
 
