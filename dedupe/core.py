@@ -245,18 +245,6 @@ class MockPool:
 
 
 def appropriate_imap(num_cores: int) -> tuple[MapLike, ClosableJoinable]:
-    if num_cores < 2:
-        imap: MapLike = map
-
-        # in order to make it simpler to cleanup a pool of processes
-        # always return something that we can close and join
-
-        pool: ClosableJoinable = MockPool()
-    else:
-        from .backport import Pool
-
-        pool = Pool(processes=num_cores)
-        imap = functools.partial(pool.imap_unordered, chunksize=20000)
 
     return imap, pool
 
