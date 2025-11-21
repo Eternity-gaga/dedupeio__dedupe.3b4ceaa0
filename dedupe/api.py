@@ -607,7 +607,7 @@ class RecordLinkMatching(IntegralMatching):
 
         yield from clustering.greedyMatching(scores)
 
-    def many_to_one(self, scores: Scores, threshold: float = 0.0) -> ArrayLinks:
+    def many_to_one(self, scores: Scores, threshold: float=0.0) ->ArrayLinks:
         """
         From the similarity scores of pairs of records, decide which
         pairs refer to the same entity.
@@ -654,10 +654,20 @@ class RecordLinkMatching(IntegralMatching):
                 ((10, 11), 0.899)
              ]
         """
+        if threshold:
+            scores = scores[scores["score"] > threshold]
 
-        logger.debug("matching done, begin clustering")
+        # Sort scores in descending order to prioritize higher confidence matches
+        scores_sorted = numpy.sort(scores, order="score")[::-1]
 
-        yield from clustering.pair_gazette_matching(scores, threshold, 1)
+        matched_a = set()  # records from data_1 that have been matched
+        # records from data_2 can be matched multiple times
+
+        for score in scores_sorted:
+            a, b = score["pairs"]
+            if a not in matched_a:
+                matched_a.add(a)
+                yield (a, b), score["score"]
 
 
 class GazetteerMatching(Matching):
