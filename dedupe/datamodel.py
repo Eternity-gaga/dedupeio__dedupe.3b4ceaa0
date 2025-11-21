@@ -153,9 +153,15 @@ class DataModel:
                 )
 
     def __getstate__(self):
-        d = self.__dict__
-        d["object_version"] = self.version
-        return d
+        """TODO: Implement this function"""
+        return {
+            "field_variables": self.field_variables,
+            "_derived_start": self._derived_start,
+            "_missing_field_indices": self._missing_field_indices,
+            "_interaction_indices": self._interaction_indices,
+            "_len": self._len,
+            "object_version": self.version
+        }
 
     def __setstate__(self, d):
         version = d.pop("object_version", None)
