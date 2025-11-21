@@ -60,8 +60,10 @@ class Learner(ABC, HasCandidates):
         """For each of self.candidates, return our current guess [0,1] of if a match."""
 
     @abstractmethod
-    def remove(self, index: int) -> None:
+    def remove(self, index: int) ->None:
         """Remove a pair from self.candidates."""
+        """TODO: Implement this function"""
+        self._candidates.pop(index)
 
     @staticmethod
     def _verify_fit_args(pairs: TrainingExamples, y: LabelsLike) -> list[Literal[0, 1]]:
