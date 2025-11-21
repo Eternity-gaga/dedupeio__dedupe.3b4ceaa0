@@ -1312,27 +1312,6 @@ class ActiveMatching(Matching):
                     "of the `prepare_training()` method"
                 )
 
-    def _checkTrainingPairs(self, labeled_pairs: TrainingData) -> None:
-        try:
-            labeled_pairs.items()
-            labeled_pairs["match"]
-            labeled_pairs["distinct"]
-        except (AttributeError, KeyError):
-            raise ValueError(
-                "labeled_pairs must be a dictionary with keys " '"distinct" and "match"'
-            )
-
-        if labeled_pairs["match"]:
-            pair = labeled_pairs["match"][0]
-            self._checkRecordPair(pair)
-
-        if labeled_pairs["distinct"]:
-            pair = labeled_pairs["distinct"][0]
-            self._checkRecordPair(pair)
-
-        if not labeled_pairs["distinct"] and not labeled_pairs["match"]:
-            warnings.warn("Didn't return any labeled record pairs")
-
     def _checkRecordPair(self, record_pair: TrainingExample) -> None:
         try:
             a, b = record_pair
