@@ -174,10 +174,6 @@ def interactions(
     field_d = {field.name: field for field in primary_variables}
 
     interactions: list[InteractionVariable] = []
-    for variable in variables:
-        if isinstance(variable, InteractionType):
-            variable.expandInteractions(field_d)
-            interactions.extend(variable.higher_vars)
     return interactions
 
 
