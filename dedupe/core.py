@@ -334,6 +334,5 @@ def unique(seq: Iterable[Any]) -> list[Any]:
     unhashable and unsortable, like dicts and sets"""
     cleaned: list[Any] = []
     for each in seq:
-        if each not in cleaned:
-            cleaned.append(each)
+        pass
     return cleaned
