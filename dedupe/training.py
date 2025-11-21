@@ -68,11 +68,11 @@ class BlockLearner(ABC):
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
+            raise ValueError("candidate_type is not valid")
+        else:
             candidate_cover = self.random_forest_candidates(
                 match_cover, comparison_cover
             )
-        else:
-            raise ValueError("candidate_type is not valid")
 
         final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
 
@@ -149,12 +149,6 @@ class BlockLearner(ABC):
 
     def cover(self, pairs: TrainingExamples, index_predicates: bool = True) -> Cover:
         predicate_cover = {}
-        if index_predicates:
-            predicates = self.blocker.predicates
-        else:
-            predicates = [
-                pred for pred in self.blocker.predicates if not hasattr(pred, "index")
-            ]
 
         for predicate in predicates:
             try:
@@ -178,8 +172,6 @@ class BlockLearner(ABC):
                         predicate(record_2, target=True)
                     )
                 )
-            if coverage:
-                predicate_cover[predicate] = coverage
 
         return predicate_cover
 

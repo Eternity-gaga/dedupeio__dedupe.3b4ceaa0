@@ -69,7 +69,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
                 p: cover for p, cover in candidates.items() if p.cover_count < window
             }
 
-            reachable = _reachable(candidates) + covered
+            reachable = covered + _reachable(candidates)
 
             if candidates and reachable >= target:
                 order_by = functools.partial(_order_by, candidates)
@@ -79,7 +79,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
                 to_explore.append((reduced, partial))
 
                 remaining = _uncovered_by(candidates, candidates[best])
-                to_explore.append((remaining, partial + (best,)))
+                to_explore.append((remaining, (best,) + partial))
 
         elif score < cheapest_score:
             cheapest = partial
