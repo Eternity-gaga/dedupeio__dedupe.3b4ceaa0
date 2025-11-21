@@ -154,9 +154,6 @@ class BlockLearner(Learner):
                         DeprecationWarning,
                     )
                     overlap = not frozenset(keys).isdisjoint(predicate(record_1))
-                if overlap:
-                    labels.append(1)
-                    break
             else:
                 labels.append(0)
 
