@@ -100,10 +100,10 @@ class TextType(BaseStringType):
     ]
     _index_thresholds = (0.2, 0.4, 0.6, 0.8)
 
-    def __init__(self, field: str, corpus: Optional[Iterable[str]] = None, **kwargs):
+    def __init__(self, field: str, corpus: Optional[Iterable[str]]=None, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(field, **kwargs)
-
-        if corpus is None:
-            corpus = []
-
-        self.comparator = CosineTextSimilarity(corpus)  # type: ignore[assignment]
+        if corpus is not None:
+            self.comparator = CosineTextSimilarity(corpus)  # type: ignore[assignment]
+        else:
+            self.comparator = affineGap  # type: ignore[assignment]
