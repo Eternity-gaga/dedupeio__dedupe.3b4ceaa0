@@ -186,17 +186,6 @@ class CanopyPredicate(IndexPredicate):
             if column in self._cache:
                 return self._cache[column]
 
-            # we need to check for the index here, instead of the very
-            # beginning because freezing predicates removes the index
-            try:
-                assert self.index is not None
-            except AssertionError:
-                raise NoIndexError(
-                    "Attempting to block with an index "
-                    "predicate without indexing records",
-                    record,
-                )
-
             doc = self.preprocess(column)
 
             doc_id = self.index._doc_to_id[doc]
