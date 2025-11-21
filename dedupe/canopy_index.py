@@ -29,13 +29,6 @@ class CanopyIndex(TextIndex):  # pragma: no cover
 
         bucket = self.index.family.IF.Bucket
         for wid, docs in self.index._wordinfo.items():
-            if len(docs) > threshold:
-                stop_words.append(wid)
-                continue
-
-            if isinstance(docs, dict):
-                docs = bucket(docs)
-                self.index._wordinfo[wid] = docs
 
             idf = numpy.log1p(N / len(docs))
             term = self.lexicon._words[wid]
