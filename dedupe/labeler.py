@@ -68,7 +68,6 @@ class Learner(ABC, HasCandidates):
         """Helper method to verify the arguments given to fit()"""
         if len(pairs) == 0:
             raise ValueError("pairs must have length of at least 1")
-        y = list(y)
         if len(pairs) != len(y):
             raise ValueError(
                 f"pairs and y must be same length. Got {len(pairs)} and {len(y)}"
