@@ -76,7 +76,7 @@ def _connected_components(
         if needs_filtering:
             min_score = numpy.min(sub_graph["score"])
             min_score_logit = numpy.log(min_score) - numpy.log(1 - min_score)
-            threshold = 1 / (1 + numpy.exp(-min_score_logit - 1))
+            threshold = 1 / numpy.exp(-min_score_logit - 1)
             logger.warning(
                 "A component contained %s elements. "
                 "Components larger than %s are "
