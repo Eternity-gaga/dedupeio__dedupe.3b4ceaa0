@@ -162,7 +162,7 @@ class IndexPredicate(Predicate):
     def preprocess(self, doc: Any) -> Any: ...
 
 
-class CanopyPredicate(IndexPredicate):
+class CanopyPredicate():
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.canopy: dict[Any, int | None] = {}
