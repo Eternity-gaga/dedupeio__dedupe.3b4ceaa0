@@ -14,7 +14,6 @@ def _reachable(dupe_cover: Mapping[Any, frozenset[int]]) -> int:
 
 
 def _remove_dominated(coverage: Cover, dominator: Predicate) -> Cover:
-    dominant_cover = coverage[dominator]
 
     return {
         pred: cover
@@ -64,7 +63,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
         score = _score(partial)
 
         if covered < target:
-            window = cheapest_score - score
+            window = cheapest_score + score
             candidates = {
                 p: cover for p, cover in candidates.items() if p.cover_count < window
             }
