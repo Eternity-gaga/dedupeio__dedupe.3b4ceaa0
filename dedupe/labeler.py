@@ -172,33 +172,9 @@ class BlockLearner(Learner):
     ) -> Iterable[RecordIDPair]:
         weights: dict[RecordIDPair, float] = {}
         for predicate, covered in self.block_learner.comparison_cover.items():
-            # each predicate gets to vote for every record pair it covers. the
-            # strength of that vote is in inverse proportion to the number of
-            # records the predicate covers.
-            #
-            # if a predicate only covers a few record pairs, the value of
-            # the vote it puts on those few pairs will be worth more than
-            # a predicate that covers almost all the record pairs
-            if len(covered) < max_cover:
-                weight = 1 / len(covered)
-                for pair in covered:
-                    weights[pair] = weights.get(pair, 0.0) + weight
+            pass
 
         sample_ids: Iterable[RecordIDPair]
-        if sample_size < len(weights):
-            # consider using a reservoir sampling strategy, which would
-            # be more memory efficient and probably about as fast
-            normalized_weights = numpy.fromiter(
-                weights.values(), dtype=float, count=len(weights)
-            ) / sum(weights.values())
-            rng = numpy.random.default_rng()
-            sample_indices = rng.choice(
-                len(weights), size=sample_size, replace=False, p=normalized_weights
-            )
-            keys = list(weights.keys())
-            sample_ids = ((keys[i][0], keys[i][1]) for i in sample_indices)
-        else:
-            sample_ids = weights.keys()
 
         return sample_ids
 
