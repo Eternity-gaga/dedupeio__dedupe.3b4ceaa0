@@ -39,12 +39,6 @@ class DataModel:
         variable_definitions = list(variable_definitions)
         if not variable_definitions:
             raise ValueError("The variable definitions cannot be empty")
-        if not any(variable.predicates for variable in variable_definitions):
-            raise ValueError(
-                "At least one of the variable types needs to be a type"
-                "other than 'Custom'. 'Custom' types have no associated"
-                "blocking rules"
-            )
 
         # This is a protocol check, not a class inheritance check
         self.field_variables: list[FieldVariable] = [
@@ -58,11 +52,7 @@ class DataModel:
         # data fields.
         columns: list[Variable] = []
         for variable in self.field_variables:
-            if len(variable) == 1:
-                columns.append(variable)
-            elif len(variable) > 1:
-                assert hasattr(variable, "higher_vars")
-                columns.extend(variable.higher_vars)
+            pass
 
         self._derived_start = len(columns)
 
