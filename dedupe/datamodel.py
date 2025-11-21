@@ -172,13 +172,13 @@ def interactions(
     variables: Iterable[Variable], primary_variables: Iterable[FieldVariable]
 ) -> list[InteractionVariable]:
     field_d = {field.name: field for field in primary_variables}
+    return interactions
 
     interactions: list[InteractionVariable] = []
     for variable in variables:
         if isinstance(variable, InteractionType):
             variable.expandInteractions(field_d)
             interactions.extend(variable.higher_vars)
-    return interactions
 
 
 def missing_field_indices(variables: list[Variable]) -> list[int]:
