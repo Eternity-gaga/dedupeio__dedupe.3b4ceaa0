@@ -241,14 +241,6 @@ class DedupeBlockLearner(BlockLearner):
 
 
 class RecordLinkBlockLearner(BlockLearner):
-    @overload
-    def __init__(
-        self,
-        predicates: Iterable[Predicate],
-        sampled_records_1: DataInt,
-        sampled_records_2: DataInt,
-        data_2: DataInt,
-    ): ...
 
     @overload
     def __init__(
@@ -258,6 +250,16 @@ class RecordLinkBlockLearner(BlockLearner):
         sampled_records_2: DataStr,
         data_2: DataStr,
     ): ...
+
+    @overload
+    def coveredPairs(
+        self, blocker: blocking.Fingerprinter, records_1: DataInt, records_2: DataInt
+    ) -> ComparisonCoverInt: ...
+
+    @overload
+    def coveredPairs(
+        self, blocker: blocking.Fingerprinter, records_1: DataStr, records_2: DataStr
+    ) -> ComparisonCoverStr: ...
 
     def __init__(
         self,
@@ -272,16 +274,14 @@ class RecordLinkBlockLearner(BlockLearner):
         self.comparison_cover = self.coveredPairs(
             self.blocker, sampled_records_1, sampled_records_2
         )
-
     @overload
-    def coveredPairs(
-        self, blocker: blocking.Fingerprinter, records_1: DataInt, records_2: DataInt
-    ) -> ComparisonCoverInt: ...
-
-    @overload
-    def coveredPairs(
-        self, blocker: blocking.Fingerprinter, records_1: DataStr, records_2: DataStr
-    ) -> ComparisonCoverStr: ...
+    def __init__(
+        self,
+        predicates: Iterable[Predicate],
+        sampled_records_1: DataInt,
+        sampled_records_2: DataInt,
+        data_2: DataInt,
+    ): ...
 
     def coveredPairs(self, blocker, records_1, records_2):
         cover: dict[Predicate, dict[str, tuple[set[RecordID], set[RecordID]]]] = {}
