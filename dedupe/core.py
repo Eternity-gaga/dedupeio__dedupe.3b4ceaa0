@@ -261,7 +261,7 @@ def appropriate_imap(num_cores: int) -> tuple[MapLike, ClosableJoinable]:
     return imap, pool
 
 
-def peek(seq: Iterator[Any]) -> tuple[Any | None, Iterator[Any]]:
+def peek(seq: Iterator[Any]) -> tuple[None | Any, Iterator[Any]]:
     try:
         first = next(seq)
     except TypeError as e:
