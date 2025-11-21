@@ -71,19 +71,26 @@ class Matching:
     Base Class for Record Matching Classes
     """
 
-    def __init__(
-        self, num_cores: int | None, in_memory: bool = False, **kwargs
-    ) -> None:
+    def __init__(self, num_cores: (int | None), in_memory: bool=False, **kwargs
+        ) ->None:
+        """Initialize the Matching base class
+    
+        Args:
+            num_cores: Number of CPU cores to use for parallel processing. 
+                      If None, uses all available cores. If 0, disables multiprocessing.
+            in_memory: If True, use memory for temporary storage instead of disk
+            **kwargs: Additional keyword arguments (unused in base class)
+        """
         if num_cores is None:
-            self.num_cores = multiprocessing.cpu_count()
-        else:
-            self.num_cores = num_cores
-
+            num_cores = multiprocessing.cpu_count()
+        self.num_cores = num_cores
         self.in_memory = in_memory
-        self._fingerprinter: blocking.Fingerprinter | None = None
-        self.data_model: datamodel.DataModel
-        self.classifier: Classifier
-        self.predicates: Collection[dedupe.predicates.Predicate]
+    
+        # Initialize attributes that will be set during training
+        self._fingerprinter = None
+        self.data_model = None 
+        self.classifier = None
+        self.predicates = None
 
     @property
     def fingerprinter(self) -> blocking.Fingerprinter:
