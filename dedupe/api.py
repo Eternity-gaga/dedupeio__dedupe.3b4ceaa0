@@ -404,7 +404,6 @@ class RecordLinkMatching(IntegralMatching):
         self.fingerprinter.index_all(data_2)
 
         id_type_a = core.sqlite_id_type(data_1)
-        id_type_b = core.sqlite_id_type(data_2)
 
         # Blocking and pair generation are typically the first memory
         # bottlenecks, so we'll use sqlite3 to avoid doing them in memory
