@@ -77,25 +77,40 @@ class Learner(ABC, HasCandidates):
 
 
 class MatchLearner(Learner):
-    def __init__(self, featurizer: FeaturizerFunction, candidates: TrainingExamples):
+
+    def __init__(self, featurizer: FeaturizerFunction, candidates:
+        TrainingExamples):
+        """Initialize the match learner with a featurizer and candidate pairs"""
         self._featurizer = featurizer
         self._candidates = candidates.copy()
-        self._classifier = sklearn.linear_model.LogisticRegression()
-        self._features = self._featurizer(self.candidates)
+        self._model = sklearn.linear_model.LogisticRegression()
+        self._fitted = False
 
     def fit(self, pairs: TrainingExamples, y: LabelsLike) -> None:
+        """Train the model on labeled pairs"""
         y = self._verify_fit_args(pairs, y)
-        self._classifier.fit(self._featurizer(pairs), numpy.array(y))
+        
+        # Convert pairs to feature vectors
+        X = numpy.array([self._featurizer(pair) for pair in pairs])
+        
+        # Fit logistic regression model
+        self._model.fit(X, y)
         self._fitted = True
 
     def remove(self, index: int) -> None:
+        """Remove a candidate pair by index"""
         self._candidates.pop(index)
-        self._features = numpy.delete(self._features, index, axis=0)
 
     def candidate_scores(self) -> numpy.typing.NDArray[numpy.float64]:
+        """Return predicted probabilities for all candidate pairs"""
         if not self._fitted:
             raise ValueError("Must call fit() before candidate_scores()")
-        return self._classifier.predict_proba(self._features)[:, 1].reshape(-1, 1)
+            
+        # Convert candidates to feature vectors
+        X = numpy.array([self._featurizer(pair) for pair in self._candidates])
+        
+        # Get probability of positive class (match)
+        return self._model.predict_proba(X)[:, 1]
 
 
 class BlockLearner(Learner):
