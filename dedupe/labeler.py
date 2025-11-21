@@ -112,13 +112,6 @@ class BlockLearner(Learner):
 
         new_dupes = [pair for pair in dupes if pair not in self._old_dupes]
         new_uncovered = not all(self._predict(new_dupes))
-
-        if new_uncovered:
-            self.current_predicates = self.block_learner.learn(
-                dupes, recall=1.0, index_predicates=True, candidate_types="simple"
-            )
-            self._cached_scores = None
-            self._old_dupes = dupes
         self._fitted = True
 
     def candidate_scores(self) -> numpy.typing.NDArray[numpy.float64]:
