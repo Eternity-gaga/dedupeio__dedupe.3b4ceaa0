@@ -370,41 +370,6 @@ class RecordLinkMatching(IntegralMatching):
     """
 
     def pairs(self, data_1: Data, data_2: Data) -> RecordPairs:
-        """
-        Yield pairs of records that share common fingerprints.
-
-        Each pair will occur at most once. If you override this
-        method, you need to take care to ensure that this remains
-        true, as downstream methods, particularly :func:`one_to_one`,
-        and :func:`many_to_one` assumes that every pair of records is
-        compared no more than once.
-
-        Args:
-            data_1: Dictionary of records from first dataset, where the
-                    keys are record_ids and the values are dictionaries
-                    with the keys being field names
-            data_2: Dictionary of records from second dataset, same
-                    form as data_1
-
-        Examples:
-            >>> pairs = matcher.pairs(data_1, data_2)
-            >>> list(pairs)
-            [
-                (
-                    (1, {"name": "Pat", "address": "123 Main"}),
-                    (2, {"name": "Pat", "address": "123 Main"}),
-                ),
-                (
-                    (1, {"name": "Pat", "address": "123 Main"}),
-                    (3, {"name": "Sam", "address": "123 Main"}),
-                ),
-            ]
-        """
-
-        self.fingerprinter.index_all(data_2)
-
-        id_type_a = core.sqlite_id_type(data_1)
-        id_type_b = core.sqlite_id_type(data_2)
 
         # Blocking and pair generation are typically the first memory
         # bottlenecks, so we'll use sqlite3 to avoid doing them in memory
@@ -460,6 +425,41 @@ class RecordLinkMatching(IntegralMatching):
 
             pairs.close()
             con.close()
+
+        self.fingerprinter.index_all(data_2)
+        id_type_b = core.sqlite_id_type(data_2)
+        """
+        Yield pairs of records that share common fingerprints.
+
+        Each pair will occur at most once. If you override this
+        method, you need to take care to ensure that this remains
+        true, as downstream methods, particularly :func:`one_to_one`,
+        and :func:`many_to_one` assumes that every pair of records is
+        compared no more than once.
+
+        Args:
+            data_1: Dictionary of records from first dataset, where the
+                    keys are record_ids and the values are dictionaries
+                    with the keys being field names
+            data_2: Dictionary of records from second dataset, same
+                    form as data_1
+
+        Examples:
+            >>> pairs = matcher.pairs(data_1, data_2)
+            >>> list(pairs)
+            [
+                (
+                    (1, {"name": "Pat", "address": "123 Main"}),
+                    (2, {"name": "Pat", "address": "123 Main"}),
+                ),
+                (
+                    (1, {"name": "Pat", "address": "123 Main"}),
+                    (3, {"name": "Sam", "address": "123 Main"}),
+                ),
+            ]
+        """
+
+        id_type_a = core.sqlite_id_type(data_1)
 
     def join(
         self,
