@@ -188,56 +188,58 @@ class BlockLearner(ABC):
 
 
 class DedupeBlockLearner(BlockLearner):
-    def __init__(
-        self, predicates: Iterable[Predicate], sampled_records: Data, data: Data
-    ):
+
+    def __init__(self, predicates: Iterable[Predicate], sampled_records: Data, data: Data):
+        """Initialize the deduplication block learner with predicates and data"""
         self.blocker = blocking.Fingerprinter(predicates)
         self.blocker.index_all(data)
-
         self.comparison_cover = self.coveredPairs(self.blocker, sampled_records)
 
     @overload
     @staticmethod
-    def coveredPairs(
-        blocker: blocking.Fingerprinter, records: DataInt
-    ) -> ComparisonCoverInt: ...
+    def coveredPairs(blocker: blocking.Fingerprinter, records: DataInt) -> ComparisonCoverInt:
+        ...
+        """Calculate covered pairs for integer record IDs"""
+        pass
 
     @overload
     @staticmethod
-    def coveredPairs(
-        blocker: blocking.Fingerprinter, records: DataStr
-    ) -> ComparisonCoverStr: ...
+    def coveredPairs(blocker: blocking.Fingerprinter, records: DataStr) -> ComparisonCoverStr:
+        ...
+        """Calculate covered pairs for string record IDs"""
+        pass
 
     @staticmethod
     def coveredPairs(blocker: blocking.Fingerprinter, records):
+        """Calculate which record pairs are covered by each predicate for deduplication"""
         cover = {}
-
+        pair_cover = {}
         n_records = len(records)
 
         for predicate in blocker.predicates:
-            pred_cover = collections.defaultdict(set)
+            blocks = collections.defaultdict(set)
+            for record_id, record in records.items():
+                for block in predicate(record):
+                    blocks[block].add(record_id)
 
-            for id, record in records.items():
-                blocks = predicate(record)
-                for block in blocks:
-                    pred_cover[block].add(id)
+            # Remove blocks that would cover all pairs (useless for blocking)
+            blocks = {
+                block: ids 
+                for block, ids in blocks.items() 
+                if len(ids) < n_records
+            }
 
-            if not pred_cover:
-                continue
-
-            max_cover = max(len(v) for v in pred_cover.values())
-            if max_cover == n_records:
-                continue
-
+            # Generate all unique pairs within each block
             pairs = frozenset(
                 pair
-                for block in pred_cover.values()
-                for pair in itertools.combinations(sorted(block), 2)
+                for ids in blocks.values()
+                for pair in itertools.combinations(ids, 2)
             )
+            
             if pairs:
-                cover[predicate] = pairs
+                pair_cover[predicate] = pairs
 
-        return cover
+        return pair_cover
 
 
 class RecordLinkBlockLearner(BlockLearner):
