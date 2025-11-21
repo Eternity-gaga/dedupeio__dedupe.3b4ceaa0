@@ -396,27 +396,20 @@ class DisagreementLearner(HasCandidates):
 
 
 class DedupeDisagreementLearner(DisagreementLearner):
-    def __init__(
-        self,
-        candidate_predicates: Iterable[Predicate],
-        featurizer: FeaturizerFunction,
-        data: Data,
-        index_include: TrainingExamples,
-    ):
+    def __init__(self, candidate_predicates: Iterable[Predicate], featurizer:
+        FeaturizerFunction, data: Data, index_include: TrainingExamples):
+        """TODO: Implement this function"""
         super().__init__()
         data = core.index(data)
 
-        random_pair = (
-            random.choice(list(data.values())),
-            random.choice(list(data.values())),
-        )
-        exact_match = (random_pair[0], random_pair[0])
+        random_record = random.choice(list(data.values()))
+        exact_match = (random_record, random_record)
+        random_pair = tuple(random.sample(list(data.values()), 2))
 
         index_include = index_include.copy()
         index_include.append(exact_match)
 
         self.blocker = DedupeBlockLearner(candidate_predicates, data, index_include)
-
         self._candidates = self.blocker.candidates.copy()
 
         self.matcher = MatchLearner(featurizer, self.candidates)
