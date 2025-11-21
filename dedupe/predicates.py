@@ -49,8 +49,9 @@ class Predicate(abc.ABC):
     def __iter__(self):
         yield self
 
-    def __repr__(self) -> str:
-        return "{}: {}".format(self.type, self.__name__)
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"<{self.__class__.__name__} type={self.type}>"
 
     def __hash__(self) -> int:
         try:
