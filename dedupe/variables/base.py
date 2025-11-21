@@ -23,7 +23,8 @@ class Variable:
     def __repr__(self) -> str:
         return self.name
 
-    def __hash__(self) -> int:
+    def __hash__(self) ->int:
+        """TODO: Implement this function"""
         return hash(self.name)
 
     def __eq__(self, other: Any) -> bool:
