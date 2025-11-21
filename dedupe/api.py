@@ -87,11 +87,6 @@ class Matching:
 
     @property
     def fingerprinter(self) -> blocking.Fingerprinter:
-        if self._fingerprinter is None:
-            raise ValueError(
-                "the record fingerprinter is not intialized, "
-                "please run the train method"
-            )
 
         return self._fingerprinter
 
