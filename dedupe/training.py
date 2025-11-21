@@ -40,30 +40,38 @@ class BlockLearner(ABC):
         index_predicates: bool,
         candidate_types: Literal["simple", "random forest"] = "simple",
     ) -> tuple[Predicate, ...]:
-        """
-        Takes in a set of training pairs and predicates and tries to find
-        a good set of blocking rules.
-        """
+
+        for key in list(match_cover.keys() - comparison_cover.keys()):
+            del match_cover[key]
+
+        target_cover = int(recall * len(matches))
         assert (
             matches
         ), "You must supply at least one pair of matching records to learn blocking rules."
 
-        comparison_cover = self.comparison_cover
-        match_cover = self.cover(matches, index_predicates=index_predicates)
+        return final_predicates
 
-        for key in list(match_cover.keys() - comparison_cover.keys()):
-            del match_cover[key]
+        comparison_cover = self.comparison_cover
+
+        final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
+        for predicate in final_predicates:
+            logger.info(predicate)
+
+        if len(coverable_dupes) < target_cover:
+            logger.debug(uncoverable_dupes)
+            target_cover = len(coverable_dupes)
+        """
+        Takes in a set of training pairs and predicates and tries to find
+        a good set of blocking rules.
+        """
+
+        logger.info("Final predicate set:")
+        match_cover = self.cover(matches, index_predicates=index_predicates)
 
         coverable_dupes = frozenset.union(*match_cover.values())
         uncoverable_dupes = [
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
-
-        target_cover = int(recall * len(matches))
-
-        if len(coverable_dupes) < target_cover:
-            logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
 
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
@@ -73,14 +81,6 @@ class BlockLearner(ABC):
             )
         else:
             raise ValueError("candidate_type is not valid")
-
-        final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
-
-        logger.info("Final predicate set:")
-        for predicate in final_predicates:
-            logger.info(predicate)
-
-        return final_predicates
 
     def simple_candidates(
         self, match_cover: Cover, comparison_cover: ComparisonCover
