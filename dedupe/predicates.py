@@ -138,8 +138,6 @@ class IndexPredicate(Predicate):
         odict = self.__dict__.copy()
         odict["index"] = None
         odict["_cache"] = {}
-        if "canopy" in odict:
-            odict["canopy"] = {}
         return odict
 
     def __setstate__(self, d: Mapping[str, Any]) -> None:
