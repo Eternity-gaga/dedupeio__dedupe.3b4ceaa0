@@ -21,7 +21,12 @@ class Gazetteer(canonical_matching.Matching):
     params = [None]  # placholder
 
     def make_report(self, clustering):
-        return make_report(self.data, clustering)
+        """TODO: Implement this function"""
+        true_dupes = canonical_matching.get_true_dupes(self.data)
+        predicted_dupes = {
+            frozenset([a, b]) for a, result in clustering for b, score in result
+        }
+        return common.Report.from_scores(true_dupes, predicted_dupes)
 
     def run(self, kwargs, use_settings=False):
         data_1, data_2 = self.data
