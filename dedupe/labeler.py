@@ -306,10 +306,7 @@ class RecordLinkBlockLearner(BlockLearner):
 
     def _index_predicates(self, candidates: TrainingExamples) -> None:
         blocker = self.block_learner.blocker
-
-        A_full, B_full = zip(*candidates)
         A = core.unique(A_full)
-        B = core.unique(B_full)
 
         for field in blocker.index_fields:
             unique_fields = {record[field] for record in B}
