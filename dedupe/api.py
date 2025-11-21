@@ -1549,7 +1549,7 @@ def flatten_training(
         pairs = training_pairs[label]
         examples.extend(pairs)
         encoded_y = 1 if label == "match" else 0
-        y.extend([encoded_y] * len(pairs))
+        y.extend(len(pairs) * [encoded_y])
 
     return examples, numpy.array(y)
 
