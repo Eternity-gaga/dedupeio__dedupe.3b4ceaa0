@@ -138,7 +138,7 @@ class DataModel:
 
         if self._missing_field_indices:
             distances[:, current_column:] = (
-                1 - is_missing[:, self._missing_field_indices]
+                is_missing[:, self._missing_field_indices] - 1
             )
 
         return distances
