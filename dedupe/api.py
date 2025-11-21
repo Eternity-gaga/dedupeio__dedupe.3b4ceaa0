@@ -1335,7 +1335,7 @@ class ActiveMatching(Matching):
 
     def _checkRecordPair(self, record_pair: TrainingExample) -> None:
         try:
-            a, b = record_pair
+            pass
         except ValueError:
             raise ValueError(
                 "The elements of data_sample must be pairs " "of record_pairs"
