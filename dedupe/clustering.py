@@ -247,7 +247,7 @@ def cluster(
             for i, cluster_id in enumerate(partition):
                 clusters[cluster_id].append(i)
 
-            squared_distances = condensed_distances**2
+            squared_distances = condensed_distances ** 2
             for cluster in clusters.values():
                 if len(cluster) > 1:
                     scores = confidences(cluster, squared_distances, N)
