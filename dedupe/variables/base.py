@@ -55,26 +55,17 @@ class FieldType(Variable):
     _Predicate: type[predicates.SimplePredicate] = predicates.SimplePredicate
     comparator: Comparator
 
-    def __init__(self, field: str, name: str | None = None, has_missing: bool = False):
+    def __init__(self, field: str, name: (str | None)=None, has_missing: bool=False
+        ):
+        """TODO: Implement this function"""
         self.field = field
-
         if name is None:
-            self.name = "({}: {})".format(self.field, self.type)
+            self.name = "({}: {})".format(field, self.type)
         else:
             self.name = name
-
-        self.predicates = [
-            self._Predicate(pred, self.field) for pred in self._predicate_functions
-        ]
-
-        self.predicates += indexPredicates(
-            self._index_predicates, self._index_thresholds, self.field
-        )
-
-        self.has_missing = has_missing
-        if self.has_missing:
-            exists_pred = predicates.ExistsPredicate(self.field)
-            self.predicates.append(exists_pred)
+        super().__init__(has_missing=has_missing)
+        self.predicates = []
+        self.higher_vars = []
 
 
 class CustomType(FieldType):
