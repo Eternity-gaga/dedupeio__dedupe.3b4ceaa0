@@ -353,8 +353,11 @@ class CompoundPredicate(tuple, Predicate):
             h = self._cached_hash = hash(frozenset(self))
             return h
 
-    def __eq__(self, other: Any) -> bool:
-        return frozenset(self) == frozenset(other)
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, CompoundPredicate):
+            return False
+        return tuple(self) == tuple(other)
 
     def __call__(self, record: RecordDict, **kwargs) -> frozenset[str]:
         predicate_keys = [predicate(record, **kwargs) for predicate in self]
