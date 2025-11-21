@@ -203,10 +203,65 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
 
 
 @overload
-def training_data_link(
-    data_1: DataInt, data_2: DataInt, common_key: str, training_size: int = 50000
-) -> TrainingData:  # pragma: nocover
-    ...
+def training_data_link(data_1: DataInt, data_2: DataInt, common_key: str,
+    training_size: int=50000) ->TrainingData:
+    """
+    Construct training data for consumption by the func:`mark_pairs`
+    method from already linked datasets.
+
+    Args:
+        data_1: Dictionary of records from first dataset, where the
+                keys are record_ids and the values are dictionaries
+                with the keys being field names
+        data_2: Dictionary of records from second dataset, same form as
+                data_1
+        common_key: The name of the record field that uniquely identifies
+                    a match
+        training_size: the rough limit of the number of training examples,
+                       defaults to 50000
+
+    .. note::
+         Every match must be identified by the sharing of a common key.
+         This function assumes that if two records do not share a common key
+         then they are distinct records.
+    """
+    identified_records = collections.defaultdict(lambda: ([], []))
+    matched_pairs = set()
+    distinct_pairs = set()
+
+    # Group record IDs by their common key for both datasets
+    for record_id, record in data_1.items():
+        identified_records[record[common_key]][0].append(record_id)
+
+    for record_id, record in data_2.items():
+        identified_records[record[common_key]][1].append(record_id)
+
+    # Create all possible matched pairs (cartesian product within each common key group)
+    for keys_1, keys_2 in identified_records.values():
+        if keys_1 and keys_2:
+            matched_pairs.update(itertools.product(keys_1, keys_2))
+
+    # Generate random pairs for distinct examples
+    keys_1 = list(data_1.keys())
+    keys_2 = list(data_2.keys())
+    random_pairs = [
+        (keys_1[i], keys_2[j])
+        for i, j in randomPairsMatch(len(data_1), len(data_2), training_size)
+    ]
+
+    # Filter out any pairs that are actually matches
+    distinct_pairs = {pair for pair in random_pairs if pair not in matched_pairs}
+
+    # Convert pairs of IDs to pairs of records
+    matched_records = [(data_1[key_1], data_2[key_2]) for key_1, key_2 in matched_pairs]
+    distinct_records = [
+        (data_1[key_1], data_2[key_2]) for key_1, key_2 in distinct_pairs
+    ]
+
+    training_pairs: TrainingData
+    training_pairs = {"match": matched_records, "distinct": distinct_records}
+
+    return training_pairs
 
 
 @overload
