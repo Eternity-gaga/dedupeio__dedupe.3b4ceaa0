@@ -380,11 +380,20 @@ class DisagreementLearner(HasCandidates):
         for learner in self._learners:
             learner.remove(index)
 
-    def mark(self, pairs: TrainingExamples, y: LabelsLike) -> None:
-        self.y = numpy.concatenate([self.y, y])
+    def mark(self, pairs: TrainingExamples, y: LabelsLike) ->None:
+        """Add new labeled examples to the training set and update the models.
+    
+        Args:
+            pairs: New training examples to add
+            y: Labels for the new training examples (1 for match, 0 for non-match)
+        """
+        y = self.matcher._verify_fit_args(pairs, y)
+    
         self.pairs.extend(pairs)
-        for learner in self._learners:
-            learner.fit(self.pairs, self.y)
+        self.y = numpy.append(self.y, y)
+    
+        self.matcher.fit(self.pairs, self.y)
+        self.blocker.fit(self.pairs, self.y)
 
     def learn_predicates(
         self, recall: float, index_predicates: bool
