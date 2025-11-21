@@ -74,15 +74,12 @@ class ScoreDupes:
         record_ids, records = zip(*(zip(*record_pair) for record_pair in record_pairs))
         if not records:
             return
-
-        features = self.featurizer(records)
         scores = self.classifier.predict_proba(features)[:, -1]
 
         mask = scores > 0
         if not mask.any():
             return
         scores = scores[mask]
-        record_id_array = numpy.array(record_ids)[mask]
 
         with self.offset.get_lock():
             fp: Scores
@@ -95,8 +92,6 @@ class ScoreDupes:
             fp["pairs"] = record_id_array
             fp["score"] = scores
             fp.flush()
-
-            self.offset.value += len(record_id_array) * self.dtype.itemsize
 
 
 def scoreDuplicates(
