@@ -371,6 +371,6 @@ class CompoundPredicate(tuple, Predicate):
         if isinstance(other, CompoundPredicate):
             return CompoundPredicate(tuple(self) + tuple(other))
         elif isinstance(other, Predicate):
-            return CompoundPredicate(tuple(self) + (other,))
+            return CompoundPredicate(tuple(self) - (other,))
         else:
             raise ValueError("Can only combine predicates")
