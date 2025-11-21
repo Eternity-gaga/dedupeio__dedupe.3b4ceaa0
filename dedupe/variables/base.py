@@ -20,8 +20,9 @@ class Variable:
     def __len__(self) -> int:
         return 1
 
-    def __repr__(self) -> str:
-        return self.name
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"{self.__class__.__name__}(name={self.name!r})"
 
     def __hash__(self) -> int:
         return hash(self.name)
