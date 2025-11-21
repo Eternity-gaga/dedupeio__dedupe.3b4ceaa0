@@ -170,14 +170,6 @@ class Fingerprinter:
 
         indices = extractIndices(self.index_fields[field])
 
-        for doc in docs:
-            if doc:
-                for _, index, preprocess in indices:
-                    try:
-                        index.unindex(preprocess(doc))
-                    except KeyError:
-                        pass
-
         for index_type, index, _ in indices:
             index.initSearch()
 
