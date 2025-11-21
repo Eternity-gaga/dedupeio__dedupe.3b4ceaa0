@@ -188,29 +188,33 @@ def fillQueue(
 
 
 class ScoreGazette:
+
     def __init__(self, featurizer: FeaturizerFunction, classifier: Classifier):
+        """Initialize the gazette scorer with featurizer and classifier"""
         self.featurizer = featurizer
         self.classifier = classifier
 
     def __call__(self, block: Block) -> Scores:
-        record_ids, records = zip(*(zip(*each) for each in block))
+        """Score a block of record pairs and return the results"""
+        if not block:
+            return numpy.array([], dtype=numpy.dtype([("pairs", int, 2), ("score", "f4")]))
 
+        record_ids, records = zip(*(zip(*record_pair) for record_pair in block))
         features = self.featurizer(records)
         scores = self.classifier.predict_proba(features)[:, -1]
 
-        id_type = sniff_id_type(record_ids)
-        ids = numpy.array(record_ids, dtype=id_type)
-
         mask = scores > 0
+        if not mask.any():
+            return numpy.array([], dtype=numpy.dtype([("pairs", int, 2), ("score", "f4")]))
+
         scores = scores[mask]
-        ids = ids[mask]
+        record_id_array = numpy.array(record_ids)[mask]
 
-        dtype = numpy.dtype([("pairs", id_type, 2), ("score", "f4")])
-        scored_pairs: Scores = numpy.empty(shape=len(scores), dtype=dtype)
-        scored_pairs["pairs"] = ids
-        scored_pairs["score"] = scores
+        result = numpy.empty(len(record_id_array), dtype=numpy.dtype([("pairs", int, 2), ("score", "f4")]))
+        result["pairs"] = record_id_array
+        result["score"] = scores
 
-        return scored_pairs
+        return result
 
 
 def scoreGazette(
