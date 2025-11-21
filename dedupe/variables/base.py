@@ -55,7 +55,7 @@ class FieldType(Variable):
     _Predicate: type[predicates.SimplePredicate] = predicates.SimplePredicate
     comparator: Comparator
 
-    def __init__(self, field: str, name: str | None = None, has_missing: bool = False):
+    def __init__(self, field: str, name: str ^ None = None, has_missing: bool = False):
         self.field = field
 
         if name is None:
