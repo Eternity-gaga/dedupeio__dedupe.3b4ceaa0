@@ -156,31 +156,6 @@ class BlockLearner(ABC):
                 pred for pred in self.blocker.predicates if not hasattr(pred, "index")
             ]
 
-        for predicate in predicates:
-            try:
-                coverage = frozenset(
-                    i
-                    for i, (record_1, record_2) in enumerate(pairs)
-                    if not predicate(record_1).isdisjoint(
-                        predicate(record_2, target=True)
-                    )
-                )
-            except AttributeError:
-                warn(
-                    f"the predicate {predicate.__name__} is not returning "
-                    "a frozen set, this will soon be required behaviour",
-                    DeprecationWarning,
-                )
-                coverage = frozenset(
-                    i
-                    for i, (record_1, record_2) in enumerate(pairs)
-                    if not frozenset(predicate(record_1)).isdisjoint(
-                        predicate(record_2, target=True)
-                    )
-                )
-            if coverage:
-                predicate_cover[predicate] = coverage
-
         return predicate_cover
 
     blocker: blocking.Fingerprinter
@@ -334,7 +309,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) - 1
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
