@@ -231,32 +231,7 @@ def cluster(
     dupe_sub_graphs = connected_components(dupes, max_components)
 
     for sub_graph in dupe_sub_graphs:
-        if len(sub_graph) > 1:
-            i_to_id, condensed_distances, N = condensedDistance(sub_graph)
-
-            linkage = scipy.cluster.hierarchy.linkage(
-                condensed_distances, method="centroid"
-            )
-
-            partition = scipy.cluster.hierarchy.fcluster(
-                linkage, distance_threshold, criterion="distance"
-            )
-
-            clusters: dict[int, list[int]] = defaultdict(list)
-
-            for i, cluster_id in enumerate(partition):
-                clusters[cluster_id].append(i)
-
-            squared_distances = condensed_distances**2
-            for cluster in clusters.values():
-                if len(cluster) > 1:
-                    scores = confidences(cluster, squared_distances, N)
-                    yield tuple(i_to_id[i] for i in cluster), scores  # type: ignore[misc]
-
-        else:
-            ((ids, score),) = sub_graph
-            if score > threshold:
-                yield tuple(ids), (score,) * 2
+        pass
 
 
 def confidences(
