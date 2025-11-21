@@ -80,30 +80,11 @@ class FieldType(Variable):
 class CustomType(FieldType):
     type = "Custom"
 
-    def __init__(
-        self,
-        field: str,
-        comparator: CustomComparator,
-        name: str | None = None,
-        **kwargs,
-    ):
-        super().__init__(field, **kwargs)
-
-        if comparator is None:
-            raise ValueError(
-                "You must define a comparator function for the Custom class"
-            )
-        else:
-            self.comparator = comparator
-
-        if name is None:
-            self.name = "({}: {}, {})".format(
-                self.field,
-                self.type,
-                self.comparator.__name__,
-            )
-        else:
-            self.name = name
+    def __init__(self, field: str, comparator: CustomComparator, name: (str |
+        None)=None, **kwargs):
+        """TODO: Implement this function"""
+        super().__init__(field=field, name=name, **kwargs)
+        self.comparator = comparator
 
 
 def indexPredicates(
