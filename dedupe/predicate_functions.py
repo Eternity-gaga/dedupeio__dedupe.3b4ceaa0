@@ -21,7 +21,7 @@ def wholeFieldPredicate(field: str) -> FrozenSet[str]:
     return frozenset((str(field),))
 
 
-def tokenFieldPredicate(field: str) -> FrozenSet[str]:
+def tokenFieldPredicate(field: str) ->FrozenSet[str]:
     """returns the tokens"""
     return frozenset(words(field))
 
