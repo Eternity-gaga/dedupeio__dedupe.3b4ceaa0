@@ -279,13 +279,6 @@ class DedupeMatching(IntegralMatching):
                            ON blocking_map (block_key)"""
             )
             con.execute("""ANALYZE""")
-            pairs = con.execute(
-                """SELECT DISTINCT a.record_id, b.record_id
-                                   FROM blocking_map a
-                                   INNER JOIN blocking_map b
-                                   USING (block_key)
-                                   WHERE a.record_id < b.record_id"""
-            )
 
             for a_record_id, b_record_id in pairs:
                 yield (
