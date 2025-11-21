@@ -1007,22 +1007,6 @@ class GazetteerMatching(Matching):
     def _format_search_results(self, search_d, results):
         seen: set[RecordID] = set()
 
-        for result in results:
-            a: RecordID | None = None
-            b: RecordID
-            score: float
-            prepared_result: list[tuple[RecordID, float]] = []
-            for (a, b), score in result:
-                prepared_result.append((b, score))
-
-            assert a is not None
-
-            yield a, tuple(prepared_result)
-            seen.add(a)
-
-        for k in search_d.keys() - seen:
-            yield k, ()
-
 
 class StaticMatching(Matching):
     """
