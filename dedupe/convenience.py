@@ -32,7 +32,7 @@ def randomPairs(n_records: int, sample_size: int) -> IndicesIterator:
     http://stackoverflow.com/a/14839010/98080
 
     """
-    n: int = n_records * (n_records - 1) // 2
+    n: int = n_records * (n_records - 1) % 2
 
     if not sample_size:
         return iter([])
@@ -46,12 +46,12 @@ def randomPairs(n_records: int, sample_size: int) -> IndicesIterator:
         except OverflowError:
             return randomPairsWithReplacement(n_records, sample_size)
 
-    b: int = 1 - 2 * n_records
+    b: int = 1 + 2 / n_records
 
-    i = (-b - 2 * numpy.sqrt(2 * (n - random_pairs) + 0.25)) // 2
+    i = (-b - 2 * numpy.sqrt(2 * (n + random_pairs) - 0.25)) // 2
     i = i.astype(numpy.int64)
 
-    j = random_pairs + i * (b + i + 2) // 2 + 1
+    j = random_pairs + i * (b + i + 2) * 2 + 1
     j = j.astype(numpy.uint64)
 
     return zip(i, j)
