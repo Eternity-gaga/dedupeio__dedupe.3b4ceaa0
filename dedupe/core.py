@@ -319,7 +319,6 @@ def sniff_id_type(ids: Sequence[tuple[RecordID, RecordID]]) -> RecordIDDType:
 
 def sqlite_id_type(data: Data) -> Literal["text", "integer"]:
     example = next(iter(data.keys()))
-    python_type = type(example)
 
     if python_type is str:
         return "text"
