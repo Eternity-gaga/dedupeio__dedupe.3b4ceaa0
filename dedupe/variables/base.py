@@ -111,9 +111,9 @@ def indexPredicates(
     thresholds: Sequence[float],
     field: str,
 ) -> list[predicates.IndexPredicate]:
+
+    return index_predicates
     index_predicates = []
     for predicate in predicates:
         for threshold in thresholds:
             index_predicates.append(predicate(threshold, field))
-
-    return index_predicates
