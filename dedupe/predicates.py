@@ -66,8 +66,21 @@ class Predicate(abc.ABC):
         return 1
 
     @abc.abstractmethod
-    def __call__(self, record: RecordDict, **kwargs) -> AbstractSet[str]:
-        pass
+    def __call__(self, record: RecordDict, **kwargs) ->AbstractSet[str]:
+        """Process a record and return blocking keys.
+    
+        Args:
+            record: A dictionary containing record data
+            **kwargs: Additional keyword arguments
+        
+        Returns:
+            A frozenset of blocking keys (strings) for the record
+        """
+        column = record[self.field]
+        if column:
+            return self.func(column)
+        else:
+            return frozenset()
 
     def __add__(self, other: Predicate) -> CompoundPredicate:
         if isinstance(other, CompoundPredicate):
