@@ -103,9 +103,6 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
 
     components = {}
 
-    edgelist = scored_pairs["pairs"]
-    labels = scored_pairs["label"]
-
     it = numpy.nditer(edgelist, ["external_loop"])
 
     n_edges = len(scored_pairs)
@@ -133,7 +130,6 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
             if root_a is None:
                 b = a
                 root_a = root_b
-            root_a = cast(int, root_a)
             components[root_a].append(i)
             root[b] = root_a
         elif root_a != root_b:
@@ -142,10 +138,8 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
 
             components[root_a].extend(components[root_b])
             components[root_a].append(i)
-
-            component_b = numpy.unique(edgelist[components[root_b]])
             for node in component_b:
-                root[node] = root_a
+                pass
 
             del components[root_b]
 
