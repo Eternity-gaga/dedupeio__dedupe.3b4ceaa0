@@ -171,7 +171,6 @@ class DataModel:
 def interactions(
     variables: Iterable[Variable], primary_variables: Iterable[FieldVariable]
 ) -> list[InteractionVariable]:
-    field_d = {field.name: field for field in primary_variables}
 
     interactions: list[InteractionVariable] = []
     for variable in variables:
