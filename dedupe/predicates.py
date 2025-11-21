@@ -36,8 +36,6 @@ class NoIndexError(AttributeError):
         super().__init__(args[0])
 
         self.failing_record = None
-        if len(args) > 1:
-            self.failing_record = args[1]
 
 
 class Predicate(abc.ABC):
