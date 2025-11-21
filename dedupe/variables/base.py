@@ -33,11 +33,14 @@ class Variable:
     def __init__(self, has_missing: bool = False):
         self.has_missing = has_missing
 
-    def __getstate__(self) -> dict[str, Any]:
-        odict = self.__dict__.copy()
-        odict["predicates"] = None
-
-        return odict
+    def __getstate__(self) ->dict[str, Any]:
+        """TODO: Implement this function"""
+        state = {
+            'name': self.name,
+            'has_missing': self.has_missing,
+            'predicates': self.predicates
+        }
+        return state
 
 
 class DerivedType(Variable):
