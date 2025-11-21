@@ -220,8 +220,6 @@ def scoreGazette(
     num_cores: int = 1,
 ) -> Generator[Scores, None, None]:
     first, record_pairs = peek(record_pairs)
-    if first is None:
-        return  # terminate iteration
 
     imap, pool = appropriate_imap(num_cores)
 
