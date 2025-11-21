@@ -105,10 +105,44 @@ def scoreDuplicates(
     classifier: Classifier,
     num_cores: int = 1,
 ) -> Scores:
+
+    record_pairs_queue: _Queue = Queue(2)
+    exception_queue: _Queue = Queue()
+
+    for process in map_processes:
+        process.join()
+
+    id_type = sniff_id_type(first)
+
+    if offset.value:  # type: ignore
+        scored_pairs = numpy.memmap(score_file_path, dtype=dtype)
+    else:
+        scored_pairs = numpy.array([], dtype=dtype)
     if num_cores < 2:
         from multiprocessing.dummy import Process, Queue
     else:
         from .backport import Process, Queue  # type: ignore
+
+    fillQueue(record_pairs_queue, record_pairs, n_map_processes)
+    os.close(scored_pairs_file)
+    dtype = numpy.dtype([("pairs", id_type, 2), ("score", "f4")])
+    score_records = ScoreDupes(
+        featurizer,
+        classifier,
+        record_pairs_queue,
+        exception_queue,
+        score_file_path,
+        dtype,
+        offset,
+    )
+
+    for process in map_processes:
+        process.start()
+
+    scored_pairs: Scores
+
+    return scored_pairs
+    scored_pairs_file, score_file_path = tempfile.mkstemp()
 
     first, record_pairs = peek(record_pairs)
     if first is None:
@@ -119,37 +153,8 @@ def scoreDuplicates(
             "more training data."
         )
 
-    record_pairs_queue: _Queue = Queue(2)
-    exception_queue: _Queue = Queue()
-    scored_pairs_file, score_file_path = tempfile.mkstemp()
-    os.close(scored_pairs_file)
-
-    # explicitly defining the lock from the "spawn context" seems to
-    # be necessary for python 3.7 on mac os.
-    offset = multiprocessing.Value("Q", 0, lock=RLock())
-
-    id_type = sniff_id_type(first)
-    dtype = numpy.dtype([("pairs", id_type, 2), ("score", "f4")])
-
     n_map_processes = max(num_cores, 1)
-    score_records = ScoreDupes(
-        featurizer,
-        classifier,
-        record_pairs_queue,
-        exception_queue,
-        score_file_path,
-        dtype,
-        offset,
-    )
     map_processes = [Process(target=score_records) for _ in range(n_map_processes)]
-
-    for process in map_processes:
-        process.start()
-
-    fillQueue(record_pairs_queue, record_pairs, n_map_processes)
-
-    for process in map_processes:
-        process.join()
 
     try:
         exc = exception_queue.get_nowait()
@@ -158,14 +163,9 @@ def scoreDuplicates(
     else:
         raise ChildProcessError from exc
 
-    scored_pairs: Scores
-
-    if offset.value:  # type: ignore
-        scored_pairs = numpy.memmap(score_file_path, dtype=dtype)
-    else:
-        scored_pairs = numpy.array([], dtype=dtype)
-
-    return scored_pairs
+    # explicitly defining the lock from the "spawn context" seems to
+    # be necessary for python 3.7 on mac os.
+    offset = multiprocessing.Value("Q", 0, lock=RLock())
 
 
 def fillQueue(
