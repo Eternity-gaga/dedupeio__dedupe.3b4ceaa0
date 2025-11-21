@@ -357,30 +357,20 @@ def copy_to_mmap_record_array(
         start = stop
 
 
-def copy_mmap_record_arrays(
-    source: numpy.memmap,
-    target: numpy.memmap,
-    fields: list[str],
-    chunksize: int = 100000,
-) -> None:
+def copy_mmap_record_arrays(source: numpy.memmap, target: numpy.memmap,
+    fields: list[str], chunksize: int=100000) ->None:
     """
     Writing into a memmapped array allocates memory equivalent to the
     amount that you are writing. With big arrays this is undesirable
     so we write in chunks
     """
-    assert source.filename is not None
     assert target.filename is not None
 
     start = 0
     stops = itertools.chain(range(chunksize, source.size, chunksize), [source.size])
     for stop in stops:
         shape = (stop - start,)
-        source_slice: numpy.memmap = numpy.memmap(
-            source.filename,
-            dtype=source.dtype,
-            offset=(start * source.dtype.itemsize),
-            shape=shape,
-        )
+        source_slice = source[start:stop]
         target_slice: numpy.memmap = numpy.memmap(
             target.filename,
             dtype=target.dtype,
@@ -388,5 +378,4 @@ def copy_mmap_record_arrays(
             shape=shape,
         )
         target_slice[fields] = source_slice[fields]
-
         start = stop
