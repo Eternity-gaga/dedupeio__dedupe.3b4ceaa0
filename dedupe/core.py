@@ -168,23 +168,20 @@ def scoreDuplicates(
     return scored_pairs
 
 
-def fillQueue(
-    queue: _Queue, iterable: Iterable[Any], stop_signals: int, chunk_size: int = 20000
-) -> None:
-    iterable = iter(iterable)
-
-    while True:
-        chunk = tuple(itertools.islice(iterable, chunk_size))
-        if chunk:
+def fillQueue(queue: _Queue, iterable: Iterable[Any], stop_signals: int,
+    chunk_size: int=20000) ->None:
+    """TODO: Implement this function"""
+    chunk = []
+    for item in iterable:
+        chunk.append(item)
+        if len(chunk) == chunk_size:
             queue.put(chunk)
-            del chunk
-
-        else:
-            # put poison pills in queue to tell scorers that they are
-            # done
-            for _ in range(stop_signals):
-                queue.put(None)
-            break
+            chunk = []
+    if chunk:
+        queue.put(chunk)
+    
+    for _ in range(stop_signals):
+        queue.put(None)
 
 
 class ScoreGazette:
