@@ -932,8 +932,58 @@ class GazetteerMatching(Matching):
         threshold: float = 0.0,
         n_matches: int = 1,
         generator: bool = False,
-    ) -> LookupResultsStr:  # pragma: no cover
-        ...
+    ) -> LookupResultsStr:
+        """
+        Identifies pairs of records that could refer to the same entity,
+        returns tuples containing tuples of possible matches, with a
+        confidence score for each match. The record_ids within each
+        tuple should refer to potential matches from a messy data
+        record to canonical records. The confidence score is the
+        estimated probability that the records refer to the same
+        entity.
+
+        Args:
+            data: a dictionary of records from a messy
+                  dataset, where the keys are record_ids and
+                  the values are dictionaries with the keys
+                  being field names.
+
+            threshold: a number between 0 and 1. We will consider
+                       records as potential duplicates if the predicted
+                       probability of being a duplicate is
+                       above the threshold.
+
+                       Lowering the number will increase
+                       recall, raising it will increase
+                       precision
+            n_matches: the maximum number of possible matches from
+                       canonical_data to return for each record in
+                       data. If set to `None` all possible
+                       matches above the threshold will be
+                       returned.
+            generator: when `True`, match will generate a sequence of
+                       possible matches, instead of a list.
+
+        Examples:
+            >>> matches = gazetteer.search(data, threshold=0.5, n_matches=2)
+            >>> print(matches)
+            [
+                (((1, 6), 0.72), ((1, 8), 0.6)),
+                (((2, 7), 0.72),),
+                (((3, 6), 0.72), ((3, 8), 0.65)),
+                (((4, 6), 0.96), ((4, 5), 0.63)),
+            ]
+        """
+        blocks = self.blocks(data)
+        pair_scores = self.score(blocks)
+        search_results = self.many_to_n(pair_scores, threshold, n_matches)
+
+        results = self._format_search_results(data, search_results)
+
+        if generator:
+            return results
+        else:
+            return list(results)
 
     def search(
         self,
