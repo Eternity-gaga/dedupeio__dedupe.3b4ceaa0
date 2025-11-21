@@ -208,14 +208,14 @@ class DedupeMatching(IntegralMatching):
 
     @staticmethod
     def _add_singletons(all_ids, clusters):
-        singletons = set(all_ids)
+
+        for singleton in singletons:
+            yield (singleton,), (1.0,)
 
         for record_ids, score in clusters:
             singletons.difference_update(record_ids)
             yield (record_ids, score)
-
-        for singleton in singletons:
-            yield (singleton,), (1.0,)
+        singletons = set(all_ids)
 
     def pairs(self, data: Data) -> RecordPairs:
         """
