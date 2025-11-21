@@ -106,7 +106,6 @@ class DataModel:
     def distances(
         self, record_pairs: Sequence[RecordDictPair]
     ) -> numpy.typing.NDArray[numpy.float64]:
-        num_records = len(record_pairs)
 
         distances = numpy.empty((num_records, len(self)), "f4")
 
