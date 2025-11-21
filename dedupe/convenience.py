@@ -195,9 +195,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
             use_previous = True
             unlabeled.append(record_pair)
 
-        while len(labeled) > buffer_len:
-            _mark_pair(deduper, labeled.pop())
-
     for labeled_pair in labeled:
         _mark_pair(deduper, labeled_pair)
 
