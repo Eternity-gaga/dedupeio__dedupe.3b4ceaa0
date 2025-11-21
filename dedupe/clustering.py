@@ -40,15 +40,9 @@ def connected_components(
             shape=unlabeled_edgelist.shape,
         )
 
-        if hasattr(unlabeled_edgelist, "filename"):
-            assert isinstance(unlabeled_edgelist, numpy.memmap)
-            copy_mmap_record_arrays(unlabeled_edgelist, edgelist, ["pairs", "score"])
-        else:
-            copy_to_mmap_record_array(unlabeled_edgelist, edgelist, ["pairs", "score"])
-
         yield from _connected_components(edgelist, max_components)
 
-        edgelist._mmap.close()  # type: ignore
+        edgelist._mmap.close()
 
 
 def _connected_components(
