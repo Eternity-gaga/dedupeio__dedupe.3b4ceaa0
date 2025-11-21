@@ -10,12 +10,12 @@ DATASETS_DIR = Path(__file__).parent / "datasets"
 
 
 def pre_process(column):
-    column = re.sub("  +", " ", column)
-    column = re.sub("\n", " ", column)
-    column = column.strip().strip('"').strip("'").lower()
-    if not column:
-        column = None
-    return column
+    """TODO: Implement this function"""
+    if column is None:
+        return ""
+    s = str(column).strip().lower()
+    s = re.sub(r'[^a-z0-9\s]', '', s)  # Keep only alphanumeric and space characters
+    return s
 
 
 def load_data(pathlike):
