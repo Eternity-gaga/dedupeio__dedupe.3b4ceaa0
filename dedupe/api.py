@@ -406,61 +406,6 @@ class RecordLinkMatching(IntegralMatching):
         id_type_a = core.sqlite_id_type(data_1)
         id_type_b = core.sqlite_id_type(data_2)
 
-        # Blocking and pair generation are typically the first memory
-        # bottlenecks, so we'll use sqlite3 to avoid doing them in memory
-        with tempfile.TemporaryDirectory() as temp_dir:
-            if self.in_memory:
-                con = sqlite3.connect(":memory:")
-            else:
-                con = sqlite3.connect(temp_dir + "/blocks.db")
-
-            con.execute("pragma journal_mode=off")
-
-            con.executescript(
-                f"""CREATE TABLE blocking_map_a
-                                 (block_key text, record_id {id_type_a});
-
-                                 CREATE TABLE blocking_map_b
-                                 (block_key text, record_id {id_type_b});"""
-            )
-
-            con.executemany(
-                "INSERT INTO blocking_map_a values (?, ?)",
-                self.fingerprinter(data_1.items()),
-            )
-
-            con.executemany(
-                "INSERT INTO blocking_map_b values (?, ?)",
-                self.fingerprinter(data_2.items(), target=True),
-            )
-
-            self.fingerprinter.reset_indices()
-
-            con.executescript(
-                """CREATE UNIQUE INDEX block_key_a_idx
-                                 ON blocking_map_a (record_id, block_key);
-
-                   CREATE UNIQUE INDEX block_key_b_idx
-                                 ON blocking_map_b (block_key, record_id);"""
-            )
-            con.execute("""ANALYZE""")
-
-            pairs = con.execute(
-                """SELECT DISTINCT a.record_id, b.record_id
-                                   FROM blocking_map_a a
-                                   INNER JOIN blocking_map_b b
-                                   USING (block_key)"""
-            )
-
-            for a_record_id, b_record_id in pairs:
-                yield (
-                    (a_record_id, data_1[a_record_id]),
-                    (b_record_id, data_2[b_record_id]),
-                )
-
-            pairs.close()
-            con.close()
-
     def join(
         self,
         data_1: Data,
