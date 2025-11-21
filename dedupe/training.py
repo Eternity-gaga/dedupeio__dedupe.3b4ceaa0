@@ -128,23 +128,6 @@ class BlockLearner(ABC):
                 except ZeroDivisionError:
                     return 0.0
 
-            for _ in range(K):
-                next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
-
-                covered_comparisons &= comparison_cover[next_predicate]
-                candidate.cover_count = len(covered_comparisons)
-
-                covered_matches &= match_cover[next_predicate]
-                candidates[candidate] = covered_matches
-
-                covered_sample_matches &= sample_match_cover[next_predicate]
-
-                sample_predicates.remove(next_predicate)
-
         return candidates
 
     def cover(self, pairs: TrainingExamples, index_predicates: bool = True) -> Cover:
