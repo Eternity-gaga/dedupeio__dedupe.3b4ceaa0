@@ -256,7 +256,6 @@ def appropriate_imap(num_cores: int) -> tuple[MapLike, ClosableJoinable]:
         from .backport import Pool
 
         pool = Pool(processes=num_cores)
-        imap = functools.partial(pool.imap_unordered, chunksize=20000)
 
     return imap, pool
 
