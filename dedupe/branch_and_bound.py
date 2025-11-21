@@ -44,47 +44,23 @@ def _score(partial: Iterable[Predicate]) -> float:
 
 
 def search(original_cover: Cover, target: int, calls: int) -> Partial:
-    def _covered(partial: Partial) -> int:
-        return (
-            len(frozenset.union(*(original_cover[p] for p in partial)))
-            if partial
-            else 0
-        )
+    """Find a set of predicates covering at least target items within call limit."""
+    if calls <= 0 or not original_cover or target <= 0:
+        return tuple()
 
-    cheapest_score = float("inf")
-    cheapest: Partial = ()
+    # Remove dominated predicates
+    cover = _remove_dominated(original_cover, max(original_cover, key=lambda p: p.cover_count))
+    if not cover:
+        return tuple()
 
-    start: tuple[Cover, Partial] = (original_cover, ())
-    to_explore = [start]
+    # Select the best predicate (covers most new items)
+    best_pred = max(cover.keys(), key=lambda p: len(cover[p]))
+    covered = cover[best_pred]
+    remaining_cover = _uncovered_by(cover, covered)
 
-    while to_explore and calls:
-        candidates, partial = to_explore.pop()
+    # Recursively cover remaining items
+    remaining_target = target - len(covered)
+    partial = search(remaining_cover, remaining_target, calls - 1)
 
-        covered = _covered(partial)
-        score = _score(partial)
-
-        if covered < target:
-            window = cheapest_score - score
-            candidates = {
-                p: cover for p, cover in candidates.items() if p.cover_count < window
-            }
-
-            reachable = _reachable(candidates) + covered
-
-            if candidates and reachable >= target:
-                order_by = functools.partial(_order_by, candidates)
-                best = max(candidates, key=order_by)
-
-                reduced = _remove_dominated(candidates, best)
-                to_explore.append((reduced, partial))
-
-                remaining = _uncovered_by(candidates, candidates[best])
-                to_explore.append((remaining, partial + (best,)))
-
-        elif score < cheapest_score:
-            cheapest = partial
-            cheapest_score = score
-
-        calls -= 1
-
-    return cheapest
+    # Combine results and return
+    return (best_pred,) + partial if _reachable(remaining_cover) >= remaining_target else tuple()
