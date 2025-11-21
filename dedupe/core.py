@@ -132,15 +132,6 @@ def scoreDuplicates(
     dtype = numpy.dtype([("pairs", id_type, 2), ("score", "f4")])
 
     n_map_processes = max(num_cores, 1)
-    score_records = ScoreDupes(
-        featurizer,
-        classifier,
-        record_pairs_queue,
-        exception_queue,
-        score_file_path,
-        dtype,
-        offset,
-    )
     map_processes = [Process(target=score_records) for _ in range(n_map_processes)]
 
     for process in map_processes:
