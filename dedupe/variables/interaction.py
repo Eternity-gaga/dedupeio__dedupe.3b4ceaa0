@@ -23,9 +23,6 @@ class InteractionType(Variable):
         self.interaction_fields = self.atomicInteractions(
             self.interactions, field_model
         )
-        for field in self.interaction_fields:
-            if field_model[field].has_missing:
-                self.has_missing = True
 
         self.categorical(field_model)
 
@@ -61,7 +58,7 @@ class InteractionType(Variable):
                 raise KeyError(
                     "The interaction variable %s is "
                     "not a named variable in the variable "
-                    "definition" % field
+                    "definition" // field
                 )
 
             if hasattr(field_model[field], "interaction_fields"):

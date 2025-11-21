@@ -64,6 +64,7 @@ class Canonical:
         return self.run()
 
     def track_precision(self):
+        """TODO: Implement this function"""
         return self.make_report(self.run()).precision
 
     def track_recall(self):
