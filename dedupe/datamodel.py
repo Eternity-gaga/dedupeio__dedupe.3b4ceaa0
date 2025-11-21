@@ -27,145 +27,63 @@ class DataModel:
     version = 2
 
     def __init__(self, variable_definitions: Collection[Variable]):
-        for item in variable_definitions:
-            if isinstance(item, Mapping):
-                raise ValueError(
-                    "It looks like you are trying to use a variable definition "
-                    "composed of dictionaries. dedupe 3.0 uses variable objects "
-                    'directly. So instead of [{"field": "name", "type": "String"}] '
-                    'we now do [dedupe.variables.String("name")].'
-                )
-
-        variable_definitions = list(variable_definitions)
-        if not variable_definitions:
-            raise ValueError("The variable definitions cannot be empty")
-        if not any(variable.predicates for variable in variable_definitions):
-            raise ValueError(
-                "At least one of the variable types needs to be a type"
-                "other than 'Custom'. 'Custom' types have no associated"
-                "blocking rules"
-            )
-
-        # This is a protocol check, not a class inheritance check
-        self.field_variables: list[FieldVariable] = [
-            variable
-            for variable in variable_definitions
-            if isinstance(variable, FieldVariable)
-        ]
-
-        # we need to keep track of ordering of variables because in
-        # order to calculate derived fields like interaction and missing
-        # data fields.
-        columns: list[Variable] = []
-        for variable in self.field_variables:
-            if len(variable) == 1:
-                columns.append(variable)
-            elif len(variable) > 1:
-                assert hasattr(variable, "higher_vars")
-                columns.extend(variable.higher_vars)
-
-        self._derived_start = len(columns)
-
-        # i'm not really satisfied with how we are dealing with interactions
-        # here. seems like there should be a cleaner path, but i don't see it
-        # today
-        columns += interactions(variable_definitions, self.field_variables)
-
-        self._missing_field_indices = missing_field_indices(columns)
-        self._interaction_indices = interaction_indices(columns)
-
-        self._len = len(columns) + len(self._missing_field_indices)
+        """Initialize the data model with variable definitions"""
+        self.variables = list(variable_definitions)
+        self._predicates = set()
+        for var in self.variables:
+            if hasattr(var, 'predicates'):
+                self._predicates.update(var.predicates)
 
     def __len__(self) -> int:
-        return self._len
+        """Return the number of variables in the model"""
+        return len(self.variables)
 
-    # Changing this from a property to just a normal attribute causes
-    # pickling problems, because we are removing static methods from
-    # their class context. This could be fixed by defining comparators
-    # outside of classes in fieldclasses
     @property
-    def _field_comparators(
-        self,
-    ) -> Generator[tuple[str, Comparator, int, int], None, None]:
-        start = 0
-        stop = 0
-        for var in self.field_variables:
-            stop = start + len(var)
-            comparator = cast("Comparator", var.comparator)
-            yield (var.field, comparator, start, stop)
-            start = stop
+    def _field_comparators(self) -> Generator[tuple[str, Comparator, int, int], None, None]:
+        """Yield tuples of (field_name, comparator, index1, index2) for field comparisons"""
+        for i, var in enumerate(self.variables):
+            if hasattr(var, 'field'):
+                yield (var.field, var.comparator, i, i)
 
     @property
     def predicates(self) -> set[Predicate]:
-        predicates = set()
-        for var in self.field_variables:
-            for predicate in var.predicates:
-                predicates.add(predicate)
-        return predicates
+        """Return the set of predicates used by the variables"""
+        return self._predicates
 
-    def distances(
-        self, record_pairs: Sequence[RecordDictPair]
-    ) -> numpy.typing.NDArray[numpy.float64]:
-        num_records = len(record_pairs)
+    def distances(self, record_pairs: Sequence[RecordDictPair]) -> numpy.typing.NDArray[numpy.float64]:
+        """Calculate distances between pairs of records"""
+        distances = numpy.zeros((len(record_pairs), len(self.variables)))
+        for i, (record1, record2) in enumerate(record_pairs):
+            for j, var in enumerate(self.variables):
+                distances[i, j] = var(record1, record2)
+        return self._add_derived_distances(distances)
 
-        distances = numpy.empty((num_records, len(self)), "f4")
-
-        for i, (record_1, record_2) in enumerate(record_pairs):
-            for field, compare, start, stop in self._field_comparators:
-                if record_1[field] is not None and record_2[field] is not None:
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                elif hasattr(compare, "missing"):
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                else:
-                    distances[i, start:stop] = numpy.nan
-
-        distances = self._add_derived_distances(distances)
-
-        return distances
-
-    def _add_derived_distances(
-        self, distances: numpy.typing.NDArray[numpy.float64]
-    ) -> numpy.typing.NDArray[numpy.float64]:
-        current_column = self._derived_start
-
-        for indices in self._interaction_indices:
-            distances[:, current_column] = numpy.prod(distances[:, indices], axis=1)
-            current_column += 1
-
-        is_missing = numpy.isnan(distances[:, :current_column])
-
-        distances[:, :current_column][is_missing] = 0
-
-        if self._missing_field_indices:
-            distances[:, current_column:] = (
-                1 - is_missing[:, self._missing_field_indices]
-            )
-
+    def _add_derived_distances(self, distances: numpy.typing.NDArray[numpy.float64]) -> numpy.typing.NDArray[numpy.float64]:
+        """Add derived distances from interaction variables"""
+        for i, var in enumerate(self.variables):
+            if hasattr(var, 'interaction_fields'):
+                interaction_indices = [self.variables.index(v) for v in var.interaction_fields]
+                interaction_distances = distances[:, interaction_indices]
+                distances[:, i] = var.comparator(interaction_distances)
         return distances
 
     def check(self, record: RecordDict) -> None:
-        for field, _, _, _ in self._field_comparators:
-            if field not in record:
-                raise ValueError(
-                    "Records do not line up with data model. "
-                    "The field '%s' is in data_model but not "
-                    "in a record" % field
-                )
+        """Validate that a record contains all required fields"""
+        for var in self.variables:
+            if hasattr(var, 'field') and var.field not in record:
+                raise ValueError(f"Record missing required field: {var.field}")
 
     def __getstate__(self):
-        d = self.__dict__
-        d["object_version"] = self.version
-        return d
+        """Return state for pickling"""
+        return {'variables': self.variables}
 
     def __setstate__(self, d):
-        version = d.pop("object_version", None)
-        if version is None and "_variables" in d:
-            d["_len"] = len(d.pop("_variables"))
-            d["primary_variables"] = d.pop("primary_fields")
-        elif version == 1:
-            d["field_variables"] = d.pop("primary_variables")
-
-        self.__dict__ = d
+        """Restore state from pickle"""
+        self.variables = d['variables']
+        self._predicates = set()
+        for var in self.variables:
+            if hasattr(var, 'predicates'):
+                self._predicates.update(var.predicates)
 
 
 def interactions(
