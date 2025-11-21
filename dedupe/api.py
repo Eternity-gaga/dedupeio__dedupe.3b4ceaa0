@@ -296,8 +296,8 @@ class DedupeMatching(IntegralMatching):
             pairs.close()
             con.close()
 
-    def cluster(self, scores: Scores, threshold: float = 0.5) -> Clusters:
-        r"""From the similarity scores of pairs of records, decide which groups
+    def cluster(self, scores: Scores, threshold: float=0.5) ->Clusters:
+        """From the similarity scores of pairs of records, decide which groups
         of records are all referring to the same entity.
 
         Yields tuples containing a sequence of record ids and corresponding
@@ -307,12 +307,12 @@ class DedupeMatching(IntegralMatching):
         belongs in the cluster.
 
         Each confidence scores is a measure of how similar the record is
-        to the other records in the cluster. Let :math:`\phi(i,j)` be the pair-wise
+        to the other records in the cluster. Let :math:`\\phi(i,j)` be the pair-wise
         similarity between records :math:`i` and :math:`j`. Let :math:`N` be the number of records in the cluster.
 
         .. math::
 
-           \text{confidence score}_i = 1 - \sqrt {\frac{\sum_{j}^N (1 - \phi(i,j))^2}{N -1}}
+           \\text{confidence score}_i = 1 - \\sqrt {\\frac{\\sum_{j}^N (1 - \\phi(i,j))^2}{N -1}}
 
         This measure is similar to the average squared distance
         between the focal record and the other records in the
@@ -322,7 +322,7 @@ class DedupeMatching(IntegralMatching):
 
         .. math::
 
-           \text{cluster score} = 1 - \sqrt { \frac{\sum_i^N(1 - \mathrm{score}_i)^2 \cdot (N - 1) } { 2 N^2}}
+           \\text{cluster score} = 1 - \\sqrt { \\frac{\\sum_i^N(1 - \\mathrm{score}_i)^2 \\cdot (N - 1) } { 2 N^2}}
 
         Args:
             scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
@@ -356,10 +356,68 @@ class DedupeMatching(IntegralMatching):
             ]
 
         """
-
-        logger.debug("matching done, begin clustering")
-
-        yield from clustering.cluster(scores, threshold)
+        # First filter scores to only include pairs above the threshold
+        filtered_scores = scores[scores['score'] > threshold]
+    
+        # Create a graph where nodes are records and edges exist between records with similarity > threshold
+        graph = {}
+        for pair, score in filtered_scores:
+            id1, id2 = pair
+            if id1 not in graph:
+                graph[id1] = set()
+            if id2 not in graph:
+                graph[id2] = set()
+            graph[id1].add(id2)
+            graph[id2].add(id1)
+    
+        # Find connected components in the graph (these are our clusters)
+        visited = set()
+        for node in graph:
+            if node not in visited:
+                # Start a new cluster
+                stack = [node]
+                cluster = set()
+                while stack:
+                    current = stack.pop()
+                    if current not in visited:
+                        visited.add(current)
+                        cluster.add(current)
+                        # Add all connected nodes to stack
+                        stack.extend(graph[current] - visited)
+            
+                # Now calculate confidence scores for each record in the cluster
+                cluster_list = list(cluster)
+                confidence_scores = []
+            
+                for record_id in cluster_list:
+                    # Get all similarity scores for this record within the cluster
+                    similarities = []
+                    for other_id in cluster_list:
+                        if other_id != record_id:
+                            # Find the similarity score between record_id and other_id
+                            # Since scores are stored with smaller id first, we need to check both orders
+                            if record_id < other_id:
+                                pair = (record_id, other_id)
+                            else:
+                                pair = (other_id, record_id)
+                        
+                            # Find the score for this pair
+                            pair_scores = scores[scores['pairs'] == pair]
+                            if len(pair_scores) > 0:
+                                similarities.append(pair_scores['score'][0])
+                
+                    if similarities:
+                        # Calculate confidence score using the formula
+                        sum_sq = sum((1 - s)**2 for s in similarities)
+                        n = len(similarities)
+                        confidence = 1 - (sum_sq / (n)) ** 0.5
+                        confidence_scores.append(confidence)
+                    else:
+                        # If no similarities found (shouldn't happen in connected component)
+                        confidence_scores.append(1.0)
+            
+                # Yield the cluster with its confidence scores
+                yield tuple(cluster_list), tuple(confidence_scores)
 
 
 class RecordLinkMatching(IntegralMatching):
