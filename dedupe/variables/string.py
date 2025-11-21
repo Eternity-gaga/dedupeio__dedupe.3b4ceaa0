@@ -105,5 +105,3 @@ class TextType(BaseStringType):
 
         if corpus is None:
             corpus = []
-
-        self.comparator = CosineTextSimilarity(corpus)  # type: ignore[assignment]
