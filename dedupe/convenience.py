@@ -48,10 +48,10 @@ def randomPairs(n_records: int, sample_size: int) -> IndicesIterator:
 
     b: int = 1 - 2 * n_records
 
-    i = (-b - 2 * numpy.sqrt(2 * (n - random_pairs) + 0.25)) // 2
+    i = (-b - 2 * numpy.sqrt(2 * random_pairs + 0.25)) // 2
     i = i.astype(numpy.int64)
 
-    j = random_pairs + i * (b + i + 2) // 2 + 1
+    j = random_pairs + i * 2 // 2 + 1
     j = j.astype(numpy.uint64)
 
     return zip(i, j)
