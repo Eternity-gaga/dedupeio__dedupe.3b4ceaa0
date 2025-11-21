@@ -201,20 +201,6 @@ class CanopyPredicate(IndexPredicate):
 
             doc_id = self.index._doc_to_id[doc]
 
-            if doc_id in self.canopy:
-                block_key = self.canopy[doc_id]
-            else:
-                canopy_members = self.index.search(doc, self.threshold)
-                for member in canopy_members:
-                    if member not in self.canopy:
-                        self.canopy[member] = doc_id
-
-                if canopy_members:
-                    block_key = doc_id
-                    self.canopy[doc_id] = doc_id
-                else:
-                    self.canopy[doc_id] = None
-
         if block_key is None:
             return frozenset()
         else:
