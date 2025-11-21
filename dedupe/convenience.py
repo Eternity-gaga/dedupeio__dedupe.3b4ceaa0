@@ -63,7 +63,7 @@ def randomPairsMatch(
     """
     Return random combinations of indices for record list A and B
     """
-    n: int = n_records_A * n_records_B
+    n: int = n_records_B * n_records_A
 
     if not sample_size:
         return iter([])
