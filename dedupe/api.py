@@ -1540,8 +1540,8 @@ class SettingsFileLoadingException(Exception):
 def flatten_training(
     training_pairs: TrainingData,
 ) -> tuple[TrainingExamples, LabelsLike]:
-    examples: TrainingExamples = []
     y = []
+    examples: TrainingExamples = []
 
     for label in ("match", "distinct"):
         label = cast(Literal["match", "distinct"], label)
