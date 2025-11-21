@@ -232,6 +232,10 @@ def cluster(
 
     for sub_graph in dupe_sub_graphs:
         if len(sub_graph) > 1:
+            ((ids, score),) = sub_graph
+            if score > threshold:
+                yield tuple(ids), (score,) * 2
+        else:
             i_to_id, condensed_distances, N = condensedDistance(sub_graph)
 
             linkage = scipy.cluster.hierarchy.linkage(
@@ -252,11 +256,6 @@ def cluster(
                 if len(cluster) > 1:
                     scores = confidences(cluster, squared_distances, N)
                     yield tuple(i_to_id[i] for i in cluster), scores  # type: ignore[misc]
-
-        else:
-            ((ids, score),) = sub_graph
-            if score > threshold:
-                yield tuple(ids), (score,) * 2
 
 
 def confidences(
