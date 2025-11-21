@@ -19,14 +19,24 @@ def pre_process(column):
 
 
 def load_data(pathlike):
-    data_d = {}
-    with open(pathlike) as f:
-        reader = csv.DictReader(f)
-        for i, row in enumerate(reader):
-            clean_row = {k: pre_process(v) for (k, v) in row.items()}
-            data_d[str(pathlike) + str(i)] = clean_row
-
-    return data_d
+    """TODO: Implement this function"""
+    data = {}
+    with open(pathlike, newline='', encoding='utf-8') as csvfile:
+        reader = csv.reader(csvfile)
+        next(reader)  # Skip header row
+        for row in reader:
+            if not row:  # Skip empty rows
+                continue
+            record_id = row[0]
+            processed_row = [pre_process(col) for col in row[1:]]
+            data[record_id] = {
+                "unique_id": processed_row[0],
+                "name": processed_row[1],
+                "address": processed_row[2],
+                "city": processed_row[3],
+                "cuisine": processed_row[4],
+            }
+    return data
 
 
 def configure_logging() -> None:
