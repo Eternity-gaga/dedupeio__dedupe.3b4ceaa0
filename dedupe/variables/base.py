@@ -58,11 +58,6 @@ class FieldType(Variable):
     def __init__(self, field: str, name: str | None = None, has_missing: bool = False):
         self.field = field
 
-        if name is None:
-            self.name = "({}: {})".format(self.field, self.type)
-        else:
-            self.name = name
-
         self.predicates = [
             self._Predicate(pred, self.field) for pred in self._predicate_functions
         ]
