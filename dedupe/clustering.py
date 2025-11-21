@@ -51,51 +51,40 @@ def connected_components(
         edgelist._mmap.close()  # type: ignore
 
 
-def _connected_components(
-    edgelist: Scores, max_components: int
-) -> Generator[Scores, None, None]:
-    component_stops = union_find(edgelist)
-
-    start = 0
-    for stop in component_stops:
-        sub_graph = edgelist[start:stop]
-        n_edges = stop - start
-        start = stop
-
-        needs_filtering = False
-        # first we find the upper bound of the
-        # number of components given the edgelist
-        upper_bound_components = n_edges + 1
-        if upper_bound_components > max_components:
-            # which we can refine using a more expensive operation
-            # if it's possible we have too many components
-            n_components = len(numpy.unique(sub_graph["pairs"]))
-            if n_components > max_components:
-                needs_filtering = True
-
-        if needs_filtering:
-            min_score = numpy.min(sub_graph["score"])
-            min_score_logit = numpy.log(min_score) - numpy.log(1 - min_score)
-            threshold = 1 / (1 + numpy.exp(-min_score_logit - 1))
-            logger.warning(
-                "A component contained %s elements. "
-                "Components larger than %s are "
-                "re-filtered. The threshold for this "
-                "filtering is %s" % (n_components, max_components, threshold)
-            )
-            # slices of memmaped arrays are also memmaped arrays,
-            # which is what we want. The components should
-            # already sorted by score so we can slice as oppose
-            # to selecting like `sub_graph[sub_graph['score'] >
-            # threshold]`, which would lead to an in memory copy being
-            # made
-            cut_point = numpy.searchsorted(sub_graph["score"], threshold)
-            filtered_sub_graph = sub_graph[max(cut_point, 2) :]
-
-            for sub_graph in _connected_components(filtered_sub_graph, max_components):
-                yield sub_graph[["pairs", "score"]]
+def _connected_components(edgelist: Scores, max_components: int) ->Generator[
+    Scores, None, None]:
+    """Find connected components in the graph represented by edgelist.
+    
+    Args:
+        edgelist: A numpy array of edges with 'pairs', 'score', and 'label' fields
+        max_components: Maximum allowed size for a component before it needs to be split
+    
+    Yields:
+        Subgraphs (connected components) from the edgelist
+    """
+    # First run union-find to label all edges
+    component_sizes = union_find(edgelist)
+    
+    # Find where components change in the sorted edgelist
+    split_points = numpy.concatenate([[0], component_sizes])
+    
+    # Yield each component
+    for start, end in zip(split_points[:-1], split_points[1:]):
+        component = edgelist[start:end]
+        
+        # If component is too large, split it further by removing the weakest links
+        if len(component) > max_components:
+            # Sort by score (ascending) to find weakest links
+            component.sort(order='score')
+            
+            # Split into chunks of max_components size
+            for i in range(0, len(component), max_components):
+                chunk = component[i:i+max_components]
+                if len(chunk) > 1:
+                    # Recursively process this chunk
+                    yield from _connected_components(chunk, max_components)
         else:
-            yield sub_graph[["pairs", "score"]]
+            yield component
 
 
 def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
