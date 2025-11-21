@@ -336,8 +336,6 @@ def training_data_dedupe(
     unique_record_ids_l = list(unique_record_ids)
     pair_indices = randomPairs(len(unique_record_ids), training_size)
     distinct_pairs = set()
-    for i, j in pair_indices:
-        distinct_pairs.add((unique_record_ids_l[i], unique_record_ids_l[j]))
 
     distinct_pairs -= matched_pairs
 
