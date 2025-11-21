@@ -1366,13 +1366,8 @@ class Dedupe(ActiveMatching, DedupeMatching):
     entity.
     """
 
-    def prepare_training(
-        self,
-        data: Data,
-        training_file: TextIO | None = None,
-        sample_size: int = 1500,
-        blocked_proportion: float = 0.9,
-    ) -> None:
+    def prepare_training(self, data: Data, training_file: (TextIO | None)=None,
+        sample_size: int=1500, blocked_proportion: float=0.9) ->None:
         """
         Initialize the active learner with your data and, optionally,
         existing training data.
@@ -1402,14 +1397,16 @@ class Dedupe(ActiveMatching, DedupeMatching):
             self._read_training(training_file)
 
         # We need the active learner to know about all our
-        # existing training data, so add them to data dictionary
+        # existing training data, so add them to data dictionaries
         examples, y = flatten_training(self.training_pairs)
 
         self.active_learner = labeler.DedupeDisagreementLearner(
             self.data_model.predicates,
             self.data_model.distances,
             data,
-            index_include=examples,
+            sample_size,
+            blocked_proportion,
+            index_include=examples
         )
 
         self.active_learner.mark(examples, y)
