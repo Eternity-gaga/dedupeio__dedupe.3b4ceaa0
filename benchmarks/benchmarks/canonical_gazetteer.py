@@ -31,12 +31,6 @@ class Gazetteer(canonical_matching.Matching):
             with open(self.settings_file, "rb") as f:
                 gazetteer = dedupe.StaticGazetteer(f)
         else:
-            variables = [
-                dedupe.variables.String("name"),
-                dedupe.variables.String("address"),
-                dedupe.variables.String("cuisine"),
-                dedupe.variables.String("city"),
-            ]
 
             gazetteer = dedupe.Gazetteer(variables)
             gazetteer.prepare_training(
