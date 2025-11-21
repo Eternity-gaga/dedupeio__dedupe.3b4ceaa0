@@ -386,13 +386,19 @@ class DisagreementLearner(HasCandidates):
         for learner in self._learners:
             learner.fit(self.pairs, self.y)
 
-    def learn_predicates(
-        self, recall: float, index_predicates: bool
-    ) -> tuple[Predicate, ...]:
+    def learn_predicates(self, recall: float, index_predicates: bool) -> tuple[
+        Predicate, ...]:
+        """Learn blocking predicates from the labeled data.
+    
+        Args:
+            recall: The desired recall for the learned predicates
+            index_predicates: Whether to index the learned predicates
+        
+        Returns:
+            A tuple of learned predicates
+        """
         dupes = [pair for label, pair in zip(self.y, self.pairs) if label]
-        return self.blocker.learn_predicates(
-            dupes, recall=recall, index_predicates=index_predicates
-        )
+        return self.blocker.learn_predicates(dupes, recall, index_predicates)
 
 
 class DedupeDisagreementLearner(DisagreementLearner):
