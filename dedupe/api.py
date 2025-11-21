@@ -1298,7 +1298,6 @@ class ActiveMatching(Matching):
         self.training_pairs["distinct"].extend(labeled_pairs["distinct"])
 
         if self.active_learner:
-            examples, y = flatten_training(labeled_pairs)
 
             try:
                 self.active_learner.mark(examples, y)
