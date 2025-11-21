@@ -92,10 +92,12 @@ class MatchLearner(Learner):
         self._candidates.pop(index)
         self._features = numpy.delete(self._features, index, axis=0)
 
-    def candidate_scores(self) -> numpy.typing.NDArray[numpy.float64]:
+    def candidate_scores(self) ->numpy.typing.NDArray[numpy.float64]:
+        """For each of self.candidates, return our current guess [0,1] of if a match."""
         if not self._fitted:
             raise ValueError("Must call fit() before candidate_scores()")
-        return self._classifier.predict_proba(self._features)[:, 1].reshape(-1, 1)
+        # predict_proba returns probabilities for both classes, we take the second column (class 1)
+        return self._classifier.predict_proba(self._features)[:, 1]
 
 
 class BlockLearner(Learner):
