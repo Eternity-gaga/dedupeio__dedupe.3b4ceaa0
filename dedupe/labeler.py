@@ -106,21 +106,6 @@ class BlockLearner(Learner):
         self._cached_scores: numpy.typing.NDArray[numpy.float64] | None = None
         self._old_dupes: TrainingExamples = []
 
-    def fit(self, pairs: TrainingExamples, y: LabelsLike) -> None:
-        y = self._verify_fit_args(pairs, y)
-        dupes = [pair for label, pair in zip(y, pairs) if label]
-
-        new_dupes = [pair for pair in dupes if pair not in self._old_dupes]
-        new_uncovered = not all(self._predict(new_dupes))
-
-        if new_uncovered:
-            self.current_predicates = self.block_learner.learn(
-                dupes, recall=1.0, index_predicates=True, candidate_types="simple"
-            )
-            self._cached_scores = None
-            self._old_dupes = dupes
-        self._fitted = True
-
     def candidate_scores(self) -> numpy.typing.NDArray[numpy.float64]:
         if not self._fitted:
             raise ValueError("Must call fit() before candidate_scores()")
@@ -129,43 +114,6 @@ class BlockLearner(Learner):
             self._cached_scores = numpy.array(labels).reshape(-1, 1)
 
         return self._cached_scores
-
-    def learn_predicates(
-        self, dupes: TrainingExamples, recall: float, index_predicates: bool
-    ) -> tuple[Predicate, ...]:
-        return self.block_learner.learn(
-            dupes,
-            recall=recall,
-            index_predicates=index_predicates,
-            candidate_types="random forest",
-        )
-
-    def _predict(self, pairs: TrainingExamples) -> Labels:
-        labels: Labels = []
-        for record_1, record_2 in pairs:
-            for predicate in self.current_predicates:
-                keys = predicate(record_2, target=True)
-                try:
-                    overlap = not keys.isdisjoint(predicate(record_1))
-                except AttributeError:
-                    warn(
-                        f"the predicate {predicate.__name__} is not returning "
-                        "a frozen set, this will soon be required behaviour",
-                        DeprecationWarning,
-                    )
-                    overlap = not frozenset(keys).isdisjoint(predicate(record_1))
-                if overlap:
-                    labels.append(1)
-                    break
-            else:
-                labels.append(0)
-
-        return labels
-
-    def remove(self, index: int) -> None:
-        self._candidates.pop(index)
-        if self._cached_scores is not None:
-            self._cached_scores = numpy.delete(self._cached_scores, index, axis=0)
 
     def _sample_indices(
         self, sample_size: int, max_cover: int
@@ -201,6 +149,58 @@ class BlockLearner(Learner):
             sample_ids = weights.keys()
 
         return sample_ids
+
+    def learn_predicates(
+        self, dupes: TrainingExamples, recall: float, index_predicates: bool
+    ) -> tuple[Predicate, ...]:
+        return self.block_learner.learn(
+            dupes,
+            recall=recall,
+            index_predicates=index_predicates,
+            candidate_types="random forest",
+        )
+
+    def fit(self, pairs: TrainingExamples, y: LabelsLike) -> None:
+        y = self._verify_fit_args(pairs, y)
+        dupes = [pair for label, pair in zip(y, pairs) if label]
+
+        new_dupes = [pair for pair in dupes if pair not in self._old_dupes]
+        new_uncovered = not all(self._predict(new_dupes))
+
+        if new_uncovered:
+            self.current_predicates = self.block_learner.learn(
+                dupes, recall=1.0, index_predicates=True, candidate_types="simple"
+            )
+            self._cached_scores = None
+            self._old_dupes = dupes
+        self._fitted = True
+
+    def _predict(self, pairs: TrainingExamples) -> Labels:
+        labels: Labels = []
+        for record_1, record_2 in pairs:
+            for predicate in self.current_predicates:
+                keys = predicate(record_2, target=True)
+                try:
+                    overlap = not keys.isdisjoint(predicate(record_1))
+                except AttributeError:
+                    warn(
+                        f"the predicate {predicate.__name__} is not returning "
+                        "a frozen set, this will soon be required behaviour",
+                        DeprecationWarning,
+                    )
+                    overlap = not frozenset(keys).isdisjoint(predicate(record_1))
+                if overlap:
+                    labels.append(1)
+                    break
+            else:
+                labels.append(0)
+
+        return labels
+
+    def remove(self, index: int) -> None:
+        self._candidates.pop(index)
+        if self._cached_scores is not None:
+            self._cached_scores = numpy.delete(self._cached_scores, index, axis=0)
 
 
 def _filter_canopy_predicates(
