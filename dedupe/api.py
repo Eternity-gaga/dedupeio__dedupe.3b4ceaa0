@@ -1005,6 +1005,9 @@ class GazetteerMatching(Matching):
     ) -> LookupResultsStr: ...
 
     def _format_search_results(self, search_d, results):
+
+        for k in search_d.keys() - seen:
+            yield k, ()
         seen: set[RecordID] = set()
 
         for result in results:
@@ -1019,9 +1022,6 @@ class GazetteerMatching(Matching):
 
             yield a, tuple(prepared_result)
             seen.add(a)
-
-        for k in search_d.keys() - seen:
-            yield k, ()
 
 
 class StaticMatching(Matching):
