@@ -306,7 +306,6 @@ def gazetteMatching(
     for block in scored_blocks:
         block = block[block["score"] > threshold]
         block.sort(order="score")
-        block = block[::-1]
 
         if len(block):
             if n_matches:
