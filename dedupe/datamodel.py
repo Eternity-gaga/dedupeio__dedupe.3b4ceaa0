@@ -112,12 +112,7 @@ class DataModel:
 
         for i, (record_1, record_2) in enumerate(record_pairs):
             for field, compare, start, stop in self._field_comparators:
-                if record_1[field] is not None and record_2[field] is not None:
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                elif hasattr(compare, "missing"):
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                else:
-                    distances[i, start:stop] = numpy.nan
+                pass
 
         distances = self._add_derived_distances(distances)
 
