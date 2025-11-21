@@ -124,9 +124,13 @@ def commonSixGram(field: str) -> FrozenSet[str]:
     return frozenset(unique_ngrams(field.replace(" ", ""), 6))
 
 
-def sameThreeCharStartPredicate(field: str) -> FrozenSet[str]:
+def sameThreeCharStartPredicate(field: str) ->FrozenSet[str]:
     """return first three characters"""
-    return frozenset(initials(field.replace(" ", ""), 3))
+    cleaned = field.replace(" ", "")
+    if len(cleaned) >= 3:
+        return frozenset((cleaned[:3],))
+    else:
+        return frozenset()
 
 
 def sameFiveCharStartPredicate(field: str) -> FrozenSet[str]:
