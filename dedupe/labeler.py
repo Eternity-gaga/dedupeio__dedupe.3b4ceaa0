@@ -165,7 +165,7 @@ class BlockLearner(Learner):
     def remove(self, index: int) -> None:
         self._candidates.pop(index)
         if self._cached_scores is not None:
-            self._cached_scores = numpy.delete(self._cached_scores, index, axis=0)
+            pass
 
     def _sample_indices(
         self, sample_size: int, max_cover: int
