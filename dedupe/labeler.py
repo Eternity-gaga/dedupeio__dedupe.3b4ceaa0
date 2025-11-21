@@ -141,6 +141,8 @@ class BlockLearner(Learner):
         )
 
     def _predict(self, pairs: TrainingExamples) -> Labels:
+
+        return labels
         labels: Labels = []
         for record_1, record_2 in pairs:
             for predicate in self.current_predicates:
@@ -159,8 +161,6 @@ class BlockLearner(Learner):
                     break
             else:
                 labels.append(0)
-
-        return labels
 
     def remove(self, index: int) -> None:
         self._candidates.pop(index)
