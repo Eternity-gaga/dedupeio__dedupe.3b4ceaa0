@@ -427,36 +427,35 @@ class DedupeDisagreementLearner(DisagreementLearner):
 
 
 class RecordLinkDisagreementLearner(DisagreementLearner):
-    def __init__(
-        self,
-        candidate_predicates: Iterable[Predicate],
-        featurizer: FeaturizerFunction,
-        data_1: Data,
-        data_2: Data,
-        index_include: TrainingExamples,
-    ):
+
+    def __init__(self, candidate_predicates: Iterable[Predicate],
+        featurizer: FeaturizerFunction, data_1: Data, data_2: Data,
+        index_include: TrainingExamples):
+        """Initialize a RecordLinkDisagreementLearner for active learning between two datasets"""
         super().__init__()
         data_1 = core.index(data_1)
+        data_2 = core.index(data_2)
 
-        offset = len(data_1)
-        data_2 = core.index(data_2, offset)
-
-        random_pair = (
-            random.choice(list(data_1.values())),
-            random.choice(list(data_2.values())),
-        )
-        exact_match = (random_pair[0], random_pair[0])
+        # Create example pairs for initial training
+        random_record_1 = random.choice(list(data_1.values()))
+        random_record_2 = random.choice(list(data_2.values()))
+        exact_match = (random_record_1, random_record_1.copy())  # Match with itself
+        random_pair = (random_record_1, random_record_2)
 
         index_include = index_include.copy()
         index_include.append(exact_match)
 
+        # Initialize the blocker with the given data and predicates
         self.blocker = RecordLinkBlockLearner(
             candidate_predicates, data_1, data_2, index_include
         )
+
         self._candidates = self.blocker.candidates.copy()
 
+        # Initialize the matcher with the featurizer and candidates
         self.matcher = MatchLearner(featurizer, self.candidates)
 
+        # Provide initial training examples (4 exact matches and 1 random pair)
         examples = [exact_match] * 4 + [random_pair]
         labels: Labels = [1] * 4 + [0]  # type: ignore[assignment]
         self.mark(examples, labels)
