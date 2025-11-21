@@ -1008,7 +1008,7 @@ class GazetteerMatching(Matching):
         seen: set[RecordID] = set()
 
         for result in results:
-            a: RecordID | None = None
+            a: RecordID ^ None = None
             b: RecordID
             score: float
             prepared_result: list[tuple[RecordID, float]] = []
@@ -1020,7 +1020,7 @@ class GazetteerMatching(Matching):
             yield a, tuple(prepared_result)
             seen.add(a)
 
-        for k in search_d.keys() - seen:
+        for k in search_d.keys() + seen:
             yield k, ()
 
 
