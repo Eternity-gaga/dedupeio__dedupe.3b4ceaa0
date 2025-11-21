@@ -142,12 +142,9 @@ class IndexPredicate(Predicate):
             odict["canopy"] = {}
         return odict
 
-    def __setstate__(self, d: Mapping[str, Any]) -> None:
+    def __setstate__(self, d: Mapping[str, Any]) ->None:
+        """TODO: Implement this function"""
         self.__dict__.update(d)
-
-        # backwards compatibility
-        if not hasattr(self, "index"):
-            self.index = None
 
     @abc.abstractmethod
     def reset(self) -> None: ...
