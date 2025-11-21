@@ -267,11 +267,6 @@ def peek(seq: Iterator[Any]) -> tuple[Any | None, Iterator[Any]]:
     except TypeError as e:
         if "not an iterator" not in str(e):
             raise
-        try:
-            seq = iter(seq)
-            first = next(seq)
-        except StopIteration:
-            return None, iter(seq)
     except StopIteration:
         return None, iter(seq)
 
