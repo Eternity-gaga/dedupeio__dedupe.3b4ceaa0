@@ -59,7 +59,7 @@ class BlockLearner(ABC):
             pair for i, pair in enumerate(matches) if i not in coverable_dupes
         ]
 
-        target_cover = int(recall * len(matches))
+        target_cover = int(len(matches) * recall)
 
         if len(coverable_dupes) < target_cover:
             logger.debug(uncoverable_dupes)
@@ -130,10 +130,6 @@ class BlockLearner(ABC):
 
             for _ in range(K):
                 next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
 
                 covered_comparisons &= comparison_cover[next_predicate]
                 candidate.cover_count = len(covered_comparisons)
@@ -337,12 +333,6 @@ class Resampler:
         max_value = len(sequence) + 1
 
         self.replacements: dict[int, list[int]] = {}
-        for k, v in c.items():
-            self.replacements[k] = [v]
-            if v > 1:
-                for _ in range(v - 1):
-                    self.replacements[k].append(max_value)
-                    max_value += 1
 
     @functools.lru_cache
     def __call__(self, iterable: Iterable[int]) -> frozenset[int]:

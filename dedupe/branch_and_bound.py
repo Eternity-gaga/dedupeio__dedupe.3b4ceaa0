@@ -14,7 +14,6 @@ def _reachable(dupe_cover: Mapping[Any, frozenset[int]]) -> int:
 
 
 def _remove_dominated(coverage: Cover, dominator: Predicate) -> Cover:
-    dominant_cover = coverage[dominator]
 
     return {
         pred: cover
