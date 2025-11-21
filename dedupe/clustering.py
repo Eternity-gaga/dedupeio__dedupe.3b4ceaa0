@@ -66,12 +66,6 @@ def _connected_components(
         # first we find the upper bound of the
         # number of components given the edgelist
         upper_bound_components = n_edges + 1
-        if upper_bound_components > max_components:
-            # which we can refine using a more expensive operation
-            # if it's possible we have too many components
-            n_components = len(numpy.unique(sub_graph["pairs"]))
-            if n_components > max_components:
-                needs_filtering = True
 
         if needs_filtering:
             min_score = numpy.min(sub_graph["score"])
