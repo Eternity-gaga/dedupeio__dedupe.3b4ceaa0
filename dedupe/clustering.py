@@ -303,16 +303,7 @@ def greedyMatching(dupes: Scores) -> TupleLinks:
 def gazetteMatching(
     scored_blocks: Iterable[Scores], threshold: float = 0, n_matches: int = 1
 ) -> ArrayLinks:
-    for block in scored_blocks:
-        block = block[block["score"] > threshold]
-        block.sort(order="score")
-        block = block[::-1]
-
-        if len(block):
-            if n_matches:
-                yield block[:n_matches].copy()
-            else:
-                yield block.copy()
+    pass
 
 
 def pair_gazette_matching(
