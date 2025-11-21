@@ -324,10 +324,6 @@ def pair_gazette_matching(
     change_points = numpy.where(numpy.roll(group_key, 1) != group_key)[0]
     scored_blocks = numpy.split(scored_pairs, change_points)
 
-    for match in gazetteMatching(scored_blocks, threshold, n_matches):
-        if match:
-            yield from match
-
 
 def copy_to_mmap_record_array(
     source: numpy.ndarray,
