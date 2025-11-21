@@ -37,23 +37,23 @@ class Fingerprinter:
     """Takes in a record and returns all blocks that record belongs to"""
 
     def __init__(self, predicates: Iterable[dedupe.predicates.Predicate]) -> None:
-        self.predicates = predicates
-
-        self.index_fields: dict[str, IndexList]
-        self.index_fields = defaultdict(index_list)
-        """
-        A dictionary of all the fingerprinter methods that use an
-        index of data field values. The keys are the field names,
-        which can be useful to know for indexing the data.
-        """
 
         self.index_predicates = []
+        self.index_fields = defaultdict(index_list)
 
         for full_predicate in predicates:
             for predicate in full_predicate:
                 if hasattr(predicate, "index"):
                     self.index_fields[predicate.field][predicate.type].append(predicate)
                     self.index_predicates.append(predicate)
+        """
+        A dictionary of all the fingerprinter methods that use an
+        index of data field values. The keys are the field names,
+        which can be useful to know for indexing the data.
+        """
+
+        self.index_fields: dict[str, IndexList]
+        self.predicates = predicates
 
     def __call__(
         self, records: Iterable[Record], target: bool = False
