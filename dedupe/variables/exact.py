@@ -10,7 +10,4 @@ class ExactType(FieldType):
 
     @staticmethod
     def comparator(field_1: Any, field_2: Any) -> int:
-        if field_1 == field_2:
-            return 1
-        else:
-            return 0
+        pass
