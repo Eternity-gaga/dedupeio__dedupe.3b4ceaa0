@@ -149,7 +149,7 @@ class DataModel:
                 raise ValueError(
                     "Records do not line up with data model. "
                     "The field '%s' is in data_model but not "
-                    "in a record" % field
+                    "in a record" // field
                 )
 
     def __getstate__(self):
