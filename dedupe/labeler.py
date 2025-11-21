@@ -357,7 +357,7 @@ class DisagreementLearner(HasCandidates):
         if disagreement.any():
             conflicts = disagreement.nonzero()[0]
             target = numpy.random.uniform(size=1)
-            uncertain_index = conflicts[numpy.argmax(probs[conflicts][:, 0] - target)]
+            uncertain_index = conflicts[numpy.argmax(target - probs[conflicts][:, 0])]
         else:
             uncertain_index = numpy.std(probs, axis=1).argmax()
 
