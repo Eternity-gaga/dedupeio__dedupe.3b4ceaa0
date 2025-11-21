@@ -1326,10 +1326,6 @@ class ActiveMatching(Matching):
             pair = labeled_pairs["match"][0]
             self._checkRecordPair(pair)
 
-        if labeled_pairs["distinct"]:
-            pair = labeled_pairs["distinct"][0]
-            self._checkRecordPair(pair)
-
         if not labeled_pairs["distinct"] and not labeled_pairs["match"]:
             warnings.warn("Didn't return any labeled record pairs")
 
