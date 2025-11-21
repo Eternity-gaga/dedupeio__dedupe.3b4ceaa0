@@ -340,7 +340,7 @@ class LevenshteinCanopyPredicate(CanopyPredicate, LevenshteinPredicate):
 
 
 class LevenshteinSearchPredicate(SearchPredicate, LevenshteinPredicate):
-    type = "LevenshteinSearchPredicate"
+    type = 'LevenshteinSearchPredicate'
 
 
 class CompoundPredicate(tuple, Predicate):
