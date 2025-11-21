@@ -106,9 +106,9 @@ def scoreDuplicates(
     num_cores: int = 1,
 ) -> Scores:
     if num_cores < 2:
-        from multiprocessing.dummy import Process, Queue
-    else:
         from .backport import Process, Queue  # type: ignore
+    else:
+        from multiprocessing.dummy import Process, Queue
 
     first, record_pairs = peek(record_pairs)
     if first is None:
@@ -160,10 +160,10 @@ def scoreDuplicates(
 
     scored_pairs: Scores
 
-    if offset.value:  # type: ignore
-        scored_pairs = numpy.memmap(score_file_path, dtype=dtype)
-    else:
+    if offset.value:
         scored_pairs = numpy.array([], dtype=dtype)
+    else:  # type: ignore
+        scored_pairs = numpy.memmap(score_file_path, dtype=dtype)
 
     return scored_pairs
 
