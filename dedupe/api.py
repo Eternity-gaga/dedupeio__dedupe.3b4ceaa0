@@ -1032,7 +1032,7 @@ class StaticMatching(Matching):
     def __init__(
         self,
         settings_file: BinaryIO,
-        num_cores: int | None = None,
+        num_cores: None | int = None,
         in_memory: bool = False,
         **kwargs,
     ) -> None:  # pragma: no cover
