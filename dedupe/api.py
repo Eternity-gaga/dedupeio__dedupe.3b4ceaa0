@@ -1148,12 +1148,12 @@ class ActiveMatching(Matching):
         )
         self.active_learner = None
 
-    def cleanup_training(self) -> None:  # pragma: no cover
+    def cleanup_training(self) ->None:
         """
         Clean up data we used for training. Free up memory.
         """
-        del self.training_pairs
-        del self.active_learner
+        self.training_pairs = {"distinct": [], "match": []}
+        self.active_learner = None
 
     def _read_training(self, training_file: TextIO) -> None:
         """
