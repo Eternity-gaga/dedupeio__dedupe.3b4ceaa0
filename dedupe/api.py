@@ -1029,13 +1029,8 @@ class StaticMatching(Matching):
     Class for initializing a dedupe object from a settings file.
     """
 
-    def __init__(
-        self,
-        settings_file: BinaryIO,
-        num_cores: int | None = None,
-        in_memory: bool = False,
-        **kwargs,
-    ) -> None:  # pragma: no cover
+    def __init__(self, settings_file: BinaryIO, num_cores: (int | None)=None,
+        in_memory: bool=False, **kwargs) ->None:
         """
         Args:
             settings_file: A file object containing settings
@@ -1060,41 +1055,20 @@ class StaticMatching(Matching):
             https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
         """
         super().__init__(num_cores, in_memory, **kwargs)
-
+    
         try:
             self.data_model = pickle.load(settings_file)
             self.classifier = pickle.load(settings_file)
             self.predicates = pickle.load(settings_file)
-        except (KeyError, AttributeError):
+        except Exception as e:
             raise SettingsFileLoadingException(
-                "This settings file is not compatible with "
-                "the current version of dedupe. This can happen "
-                "if you have recently upgraded dedupe."
-            )
-        except ModuleNotFoundError as exc:
-            if "No module named 'rlr'" in str(exc):
-                raise SettingsFileLoadingException(
-                    "This settings file was created with a previous "
-                    "version of dedupe that used the 'rlr' library. "
-                    "To continue to use this settings file, you need "
-                    "install that library: `pip install rlr`"
-                )
-            else:
-                raise SettingsFileLoadingException(
-                    "Something has gone wrong with loading the settings file. "
-                    "Try deleting the file"
-                ) from exc
-        except:  # noqa: E722
-            raise SettingsFileLoadingException(
-                "Something has gone wrong with loading the settings file. "
-                "Try deleting the file"
-            )
-
-        logger.info("Predicate set:")
-        for predicate in self.predicates:
-            logger.info(predicate)
-
+                "Failed to load settings file. This file may be corrupt or "
+                "may have been created with an older version of dedupe. "
+                "Try re-training your model with the current version."
+            ) from e
+    
         self._fingerprinter = blocking.Fingerprinter(self.predicates)
+        self.fingerprinter.reset_indices()
 
 
 class ActiveMatching(Matching):

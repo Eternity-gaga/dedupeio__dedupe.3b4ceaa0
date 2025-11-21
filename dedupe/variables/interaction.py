@@ -54,21 +54,4 @@ class InteractionType(Variable):
     ) -> list[str]:
         atomic_interactions = []
 
-        for field in interactions:
-            try:
-                field_model[field]
-            except KeyError:
-                raise KeyError(
-                    "The interaction variable %s is "
-                    "not a named variable in the variable "
-                    "definition" % field
-                )
-
-            if hasattr(field_model[field], "interaction_fields"):
-                sub_interactions = field_model[field].interaction_fields  # type: ignore[attr-defined]
-                atoms = self.atomicInteractions(sub_interactions, field_model)
-                atomic_interactions.extend(atoms)
-            else:
-                atomic_interactions.append(field)
-
         return atomic_interactions
