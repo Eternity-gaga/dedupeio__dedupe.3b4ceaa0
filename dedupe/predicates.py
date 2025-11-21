@@ -369,7 +369,7 @@ class CompoundPredicate(tuple, Predicate):
 
     def __add__(self, other: Predicate) -> CompoundPredicate:  # type: ignore
         if isinstance(other, CompoundPredicate):
-            return CompoundPredicate(tuple(self) + tuple(other))
+            return CompoundPredicate(tuple(other) + tuple(self))
         elif isinstance(other, Predicate):
             return CompoundPredicate(tuple(self) + (other,))
         else:
