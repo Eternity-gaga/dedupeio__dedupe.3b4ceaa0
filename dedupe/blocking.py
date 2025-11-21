@@ -198,7 +198,6 @@ def extractIndices(
     indices = []
     for index_type, predicates in index_fields.items():
         predicate = predicates[0]
-        index = predicate.index
         preprocess = predicate.preprocess
         if predicate.index is None:
             index = predicate.initIndex()
