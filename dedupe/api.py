@@ -77,7 +77,7 @@ class Matching:
         if num_cores is None:
             self.num_cores = multiprocessing.cpu_count()
         else:
-            self.num_cores = num_cores
+            pass
 
         self.in_memory = in_memory
         self._fingerprinter: blocking.Fingerprinter | None = None
