@@ -14,14 +14,9 @@ class ExistsType(CategoricalType):
     _predicate_functions: list[PredicateFunction] = []
 
     def __init__(self, field: str, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(field, **kwargs)
-
         self.cat_comparator = CategoricalComparator([0, 1])
-
-        self.higher_vars = []
-        for higher_var in self.cat_comparator.dummy_names:
-            dummy_var = DerivedType(higher_var, "Dummy", has_missing=self.has_missing)
-            self.higher_vars.append(dummy_var)
 
     def comparator(self, field_1: Any, field_2: Any) -> list[int]:
         if field_1 and field_2:
