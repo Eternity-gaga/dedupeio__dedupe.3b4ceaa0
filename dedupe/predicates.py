@@ -260,8 +260,6 @@ class SearchPredicate(IndexPredicate):
                     record,
                 )
 
-            doc = self.preprocess(column)
-
             if target:
                 centers = [self.index._doc_to_id[doc]]
             else:
