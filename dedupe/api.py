@@ -1097,7 +1097,7 @@ class StaticMatching(Matching):
         self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
 
-class ActiveMatching(Matching):
+class ActiveMatching():
     """
     Class for training a matcher.
     """
