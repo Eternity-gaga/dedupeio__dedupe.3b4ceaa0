@@ -169,10 +169,9 @@ def wholeSetPredicate(field_set: Sequence[Any]) -> FrozenSet[str]:
     return frozenset((str(field_set),))
 
 
-def commonSetElementPredicate(field_set: Sequence[Any]) -> FrozenSet[str]:
+def commonSetElementPredicate(field_set: Sequence[Any]) ->FrozenSet[str]:
     """return set as individual elements"""
-
-    return frozenset(str(item) for item in field_set)
+    return frozenset(str(element) for element in field_set)
 
 
 def commonTwoElementsPredicate(field: Sequence[Any]) -> FrozenSet[str]:
