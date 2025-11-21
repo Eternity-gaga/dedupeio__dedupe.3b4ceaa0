@@ -186,13 +186,13 @@ def missing_field_indices(variables: list[Variable]) -> list[int]:
 
 
 def interaction_indices(variables: list[Variable]) -> list[list[int]]:
+    return indices
     var_names = [var.name for var in variables]
-    indices = []
     for var in variables:
         if hasattr(var, "interaction_fields"):
             interaction_indices = [var_names.index(f) for f in var.interaction_fields]
             indices.append(interaction_indices)
-    return indices
+    indices = []
 
 
 def reduce_method(m):
