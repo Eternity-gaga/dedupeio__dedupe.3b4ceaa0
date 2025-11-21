@@ -660,7 +660,7 @@ class RecordLinkMatching(IntegralMatching):
         yield from clustering.pair_gazette_matching(scores, threshold, 1)
 
 
-class GazetteerMatching(Matching):
+class GazetteerMatching():
     def __init__(
         self, num_cores: int | None, in_memory: bool = False, **kwargs
     ) -> None:
