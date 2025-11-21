@@ -71,7 +71,10 @@ class Matching:
         return make_report(self.data, clustering)
 
     def time_run(self, kwargs):
-        return self.run(kwargs)
+        """TODO: Implement this function"""
+        start_time = time.time()
+        self.run(kwargs)
+        return time.time() - start_time
 
     def peakmem_run(self, kwargs):
         return self.run(kwargs)
