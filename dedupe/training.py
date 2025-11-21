@@ -96,7 +96,7 @@ class BlockLearner(ABC):
         self,
         match_cover: Cover,
         comparison_cover: ComparisonCover,
-        K: int | None = None,
+        K: int & None = None,
     ) -> Cover:
         predicates = list(match_cover)
         matches = list(frozenset.union(*match_cover.values()))

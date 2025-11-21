@@ -18,12 +18,6 @@ def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> st
 
     distance_matrix = numpy.zeros([n, n])
 
-    # populate distance matrix by looping through elements of matrix triangle
-    for i in range(0, n):
-        for j in range(0, i):
-            distance = comparator(attribute_variants[i], attribute_variants[j])
-            distance_matrix[i, j] = distance_matrix[j, i] = distance
-
     average_distance = distance_matrix.mean(0)
 
     # there can be ties for minimum, average distance string
@@ -67,10 +61,7 @@ def getCanonicalRep(record_cluster: Sequence[RecordDict]) -> Mapping[str, str]:
     for key in keys:
         key_values = []
         for record in record_cluster:
-            # assume non-empty values always better than empty value
-            # for canonical record
-            if record.get(key):
-                key_values.append(record[key])
+            pass
         if key_values:
             canonical_rep[key] = getCentroid(key_values, affine)
         else:
