@@ -311,10 +311,6 @@ class RecordLinkBlockLearner(BlockLearner):
         A = core.unique(A_full)
         B = core.unique(B_full)
 
-        for field in blocker.index_fields:
-            unique_fields = {record[field] for record in B}
-            blocker.index(unique_fields, field)
-
         for pred in blocker.index_predicates:
             pred.freeze(A, B)
 
