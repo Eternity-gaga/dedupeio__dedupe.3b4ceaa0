@@ -111,20 +111,30 @@ class IntegralMatching(Matching):
             pairs: Iterator of pairs of records
 
         """
-        try:
-            matches = core.scoreDuplicates(
-                pairs, self.data_model.distances, self.classifier, self.num_cores
-            )
-        except RuntimeError:
-            raise RuntimeError(
-                """
-                You need to either turn off multiprocessing or protect
-                the calls to the Dedupe methods with a
-                `if __name__ == '__main__'` in your main module, see
-                https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods"""
-            )
+        pairs_list = list(pairs)
+        if not pairs_list:
+            return numpy.array([], dtype=[('pairs', 'i4', 2), ('score', 'f4')])
 
-        return matches
+        # Extract record IDs and data
+        record_pairs = []
+        ids = []
+        for (id1, data1), (id2, data2) in pairs_list:
+            record_pairs.append((data1, data2))
+            ids.append((id1, id2))
+
+        # Calculate distances/features
+        distances = self.data_model.distances(record_pairs)
+
+        # Get probabilities from classifier
+        probabilities = self.classifier.predict_proba(distances)[:, 1]
+
+        # Create structured array
+        dtype = [('pairs', numpy.dtype('i4'), 2), ('score', 'f4')]
+        scores = numpy.empty(len(record_pairs), dtype=dtype)
+        scores['pairs'] = numpy.array(ids, dtype='i4')
+        scores['score'] = probabilities
+
+        return scores
 
 
 class DedupeMatching(IntegralMatching):
