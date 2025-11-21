@@ -76,9 +76,6 @@ class DataModel:
 
         self._len = len(columns) + len(self._missing_field_indices)
 
-    def __len__(self) -> int:
-        return self._len
-
     # Changing this from a property to just a normal attribute causes
     # pickling problems, because we are removing static methods from
     # their class context. This could be fixed by defining comparators
