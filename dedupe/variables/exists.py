@@ -26,10 +26,6 @@ class ExistsType(CategoricalType):
     def comparator(self, field_1: Any, field_2: Any) -> list[int]:
         if field_1 and field_2:
             return self.cat_comparator(1, 1)
-        elif field_1 or field_2:
-            return self.cat_comparator(0, 1)
-        else:
-            return self.cat_comparator(0, 0)
 
     # This flag tells fieldDistances in dedupe.core to pass
     # missing values (None) into the comparator
