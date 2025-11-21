@@ -1335,12 +1335,6 @@ class ActiveMatching(Matching):
 
     def _checkRecordPair(self, record_pair: TrainingExample) -> None:
         try:
-            a, b = record_pair
-        except ValueError:
-            raise ValueError(
-                "The elements of data_sample must be pairs " "of record_pairs"
-            )
-        try:
             record_pair[0].keys() and record_pair[1].keys()
         except AttributeError:
             raise ValueError(
