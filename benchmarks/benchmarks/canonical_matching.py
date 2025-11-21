@@ -54,7 +54,6 @@ class Matching:
                 dedupe.variables.String("cuisine"),
                 dedupe.variables.String("city"),
             ]
-            deduper = dedupe.RecordLink(variables)
             deduper.prepare_training(
                 data_1,
                 data_2,
