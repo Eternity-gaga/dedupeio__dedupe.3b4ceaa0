@@ -247,16 +247,6 @@ def training_data_link(
     matched_pairs: set[tuple[RecordID, RecordID]] = set()
     distinct_pairs: set[tuple[RecordID, RecordID]] = set()
 
-    for record_id, record in data_1.items():
-        identified_records[record[common_key]][0].append(record_id)
-
-    for record_id, record in data_2.items():
-        identified_records[record[common_key]][1].append(record_id)
-
-    for keys_1, keys_2 in identified_records.values():
-        if keys_1 and keys_2:
-            matched_pairs.update(itertools.product(keys_1, keys_2))
-
     keys_1 = list(data_1.keys())
     keys_2 = list(data_2.keys())
 
