@@ -145,10 +145,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
     while not finished:
         if use_previous:
             record_pair, label = labeled.pop(0)
-            if label == "match":
-                n_match -= 1
-            elif label == "distinct":
-                n_distinct -= 1
             use_previous = False
         else:
             try:
@@ -183,17 +179,6 @@ def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cov
         if user_input == "y":
             labeled.insert(0, (record_pair, "match"))
             n_match += 1
-        elif user_input == "n":
-            labeled.insert(0, (record_pair, "distinct"))
-            n_distinct += 1
-        elif user_input == "u":
-            labeled.insert(0, (record_pair, "unsure"))
-        elif user_input == "f":
-            _print("Finished labeling")
-            finished = True
-        elif user_input == "p":
-            use_previous = True
-            unlabeled.append(record_pair)
 
         while len(labeled) > buffer_len:
             _mark_pair(deduper, labeled.pop())
