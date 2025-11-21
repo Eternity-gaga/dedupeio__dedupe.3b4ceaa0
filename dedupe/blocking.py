@@ -29,7 +29,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def index_list() -> IndexList:
+def index_list() ->IndexList:
+    """Returns a defaultdict that maps strings to lists of IndexPredicate objects"""
     return defaultdict(list)
 
 
