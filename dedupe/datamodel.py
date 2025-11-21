@@ -182,7 +182,8 @@ def interactions(
 
 
 def missing_field_indices(variables: list[Variable]) -> list[int]:
-    return [i for i, var in enumerate(variables) if var.has_missing]
+    """Return indices of variables that track missing fields"""
+    return [i for i, var in enumerate(variables) if getattr(var, 'has_missing', False)]
 
 
 def interaction_indices(variables: list[Variable]) -> list[list[int]]:
