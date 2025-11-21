@@ -36,6 +36,44 @@ def index_list() -> IndexList:
 class Fingerprinter:
     """Takes in a record and returns all blocks that record belongs to"""
 
+    def index_all(self, data: Data) -> None:
+        for field in self.index_fields:
+            unique_fields = {record[field] for record in data.values() if record[field]}
+            self.index(unique_fields, field)
+
+    def index(self, docs: Docs, field: str) -> None:
+        """
+        Add docs to the indices used by fingerprinters.
+
+        Some fingerprinter methods depend upon having an index of
+        values that a field may have in the data. This method adds
+        those values to the index. If you don't have any fingerprinter
+        methods that use an index, this method will do nothing.
+
+        Args:
+            docs: an iterator of values from your data to index. While
+                  not required, it is recommended that docs be a unique
+                  set of of those values. Indexing can be an expensive
+                  operation.
+            field: fieldname or key associated with the values you are
+                   indexing
+
+        """
+        indices = extractIndices(self.index_fields[field])
+
+        for doc in docs:
+            if doc:
+                for _, index, preprocess in indices:
+                    index.index(preprocess(doc))
+
+        for index_type, index, _ in indices:
+            index.initSearch()
+
+            for predicate in self.index_fields[field][index_type]:
+                logger.debug("Canopy: %s", str(predicate))
+                predicate.index = index
+                predicate.bust_cache()
+
     def __init__(self, predicates: Iterable[dedupe.predicates.Predicate]) -> None:
         self.predicates = predicates
 
@@ -123,39 +161,6 @@ class Fingerprinter:
         for predicate in self.index_predicates:
             predicate.reset()
 
-    def index(self, docs: Docs, field: str) -> None:
-        """
-        Add docs to the indices used by fingerprinters.
-
-        Some fingerprinter methods depend upon having an index of
-        values that a field may have in the data. This method adds
-        those values to the index. If you don't have any fingerprinter
-        methods that use an index, this method will do nothing.
-
-        Args:
-            docs: an iterator of values from your data to index. While
-                  not required, it is recommended that docs be a unique
-                  set of of those values. Indexing can be an expensive
-                  operation.
-            field: fieldname or key associated with the values you are
-                   indexing
-
-        """
-        indices = extractIndices(self.index_fields[field])
-
-        for doc in docs:
-            if doc:
-                for _, index, preprocess in indices:
-                    index.index(preprocess(doc))
-
-        for index_type, index, _ in indices:
-            index.initSearch()
-
-            for predicate in self.index_fields[field][index_type]:
-                logger.debug("Canopy: %s", str(predicate))
-                predicate.index = index
-                predicate.bust_cache()
-
     def unindex(self, docs: Docs, field: str) -> None:
         """Remove docs from indices used by fingerprinters
 
@@ -185,11 +190,6 @@ class Fingerprinter:
                 logger.debug("Canopy: %s", str(predicate))
                 predicate.index = index
                 predicate.bust_cache()
-
-    def index_all(self, data: Data) -> None:
-        for field in self.index_fields:
-            unique_fields = {record[field] for record in data.values() if record[field]}
-            self.index(unique_fields, field)
 
 
 def extractIndices(
