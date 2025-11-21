@@ -461,13 +461,8 @@ class RecordLinkMatching(IntegralMatching):
             pairs.close()
             con.close()
 
-    def join(
-        self,
-        data_1: Data,
-        data_2: Data,
-        threshold: float = 0.5,
-        constraint: JoinConstraint = "one-to-one",
-    ) -> Links:
+    def join(self, data_1: Data, data_2: Data, threshold: float=0.5, constraint:
+        JoinConstraint='one-to-one') ->Links:
         """
         Identifies pairs of records that refer to the same entity.
 
@@ -531,26 +526,19 @@ class RecordLinkMatching(IntegralMatching):
                 ((10, 11), 0.899)
             ]
         """
-
-        assert constraint in {"one-to-one", "many-to-one", "many-to-many"}, (
-            "%s is an invalid constraint option. Valid options include "
-            "one-to-one, many-to-one, or many-to-many" % constraint
-        )
-
         pairs = self.pairs(data_1, data_2)
-        pair_scores = self.score(pairs)
-
-        links: Links
-        if constraint == "one-to-one":
-            links = self.one_to_one(pair_scores, threshold)
-        elif constraint == "many-to-one":
-            links = self.many_to_one(pair_scores, threshold)
+        scores = self.score(pairs)
+    
+        if constraint == 'one-to-one':
+            matches = self.one_to_one(scores, threshold)
+        elif constraint == 'many-to-one':
+            matches = self.many_to_one(scores, threshold)
+        elif constraint == 'many-to-many':
+            matches = ((pair, score) for pair, score in scores if score > threshold)
         else:
-            links = pair_scores[pair_scores["score"] > threshold]
-
-        links_evaluated: Links = list(links)  # type: ignore[assignment]
-        _cleanup_scores(pair_scores)
-        return links_evaluated
+            raise ValueError(f"Unknown constraint type: {constraint}")
+    
+        return matches
 
     def one_to_one(self, scores: Scores, threshold: float = 0.0) -> TupleLinks:
         """From the similarity scores of pairs of records, decide which
