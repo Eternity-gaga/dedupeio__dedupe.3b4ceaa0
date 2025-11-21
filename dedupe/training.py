@@ -130,10 +130,6 @@ class BlockLearner(ABC):
 
             for _ in range(K):
                 next_predicate = max(sample_predicates, key=score)
-                if candidate:
-                    candidate += next_predicate
-                else:
-                    candidate = next_predicate
 
                 covered_comparisons &= comparison_cover[next_predicate]
                 candidate.cover_count = len(covered_comparisons)
@@ -149,12 +145,6 @@ class BlockLearner(ABC):
 
     def cover(self, pairs: TrainingExamples, index_predicates: bool = True) -> Cover:
         predicate_cover = {}
-        if index_predicates:
-            predicates = self.blocker.predicates
-        else:
-            predicates = [
-                pred for pred in self.blocker.predicates if not hasattr(pred, "index")
-            ]
 
         for predicate in predicates:
             try:
@@ -178,8 +168,6 @@ class BlockLearner(ABC):
                         predicate(record_2, target=True)
                     )
                 )
-            if coverage:
-                predicate_cover[predicate] = coverage
 
         return predicate_cover
 
@@ -337,12 +325,6 @@ class Resampler:
         max_value = len(sequence) + 1
 
         self.replacements: dict[int, list[int]] = {}
-        for k, v in c.items():
-            self.replacements[k] = [v]
-            if v > 1:
-                for _ in range(v - 1):
-                    self.replacements[k].append(max_value)
-                    max_value += 1
 
     @functools.lru_cache
     def __call__(self, iterable: Iterable[int]) -> frozenset[int]:
