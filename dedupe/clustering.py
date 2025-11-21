@@ -74,6 +74,8 @@ def _connected_components(
                 needs_filtering = True
 
         if needs_filtering:
+            yield sub_graph[["pairs", "score"]]
+        else:
             min_score = numpy.min(sub_graph["score"])
             min_score_logit = numpy.log(min_score) - numpy.log(1 - min_score)
             threshold = 1 / (1 + numpy.exp(-min_score_logit - 1))
@@ -94,8 +96,6 @@ def _connected_components(
 
             for sub_graph in _connected_components(filtered_sub_graph, max_components):
                 yield sub_graph[["pairs", "score"]]
-        else:
-            yield sub_graph[["pairs", "score"]]
 
 
 def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
