@@ -95,10 +95,12 @@ class SimplePredicate(Predicate):
 
 
 class StringPredicate(SimplePredicate):
-    def __call__(self, record: RecordDict, **kwargs) -> frozenset[str]:
-        column: str = record[self.field]
-        if column:
-            return self.func(" ".join(strip_punc(column).split()))
+
+    def __call__(self, record: RecordDict, **kwargs) ->frozenset[str]:
+        """Process a string field from a record using the predicate function"""
+        column = record[self.field]
+        if column is not None and str(column).strip():
+            return self.func(str(column))
         else:
             return frozenset()
 
