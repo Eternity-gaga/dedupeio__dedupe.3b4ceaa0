@@ -1105,150 +1105,12 @@ class ActiveMatching(Matching):
     active_learner: labeler.DisagreementLearner | None
     training_pairs: TrainingData
 
-    def __init__(
-        self,
-        variable_definition: Collection[Variable],
-        num_cores: int | None = None,
-        in_memory: bool = False,
-        **kwargs,
-    ) -> None:
-        """
-        Args:
-            variable_definition: A list of dictionaries describing
-                                 the variables will be used for
-                                 training a model. See :ref:`variable_definitions`
-
-            num_cores: The number of cpus to use for parallel
-                       processing. If set to `None`, uses all cpus
-                       available on the machine. If set to 0, then
-                       multiprocessing will be disabled.
-
-            in_memory: If True, :meth:`dedupe.Dedupe.pairs` will generate
-                       pairs in RAM with the sqlite3 ':memory:' option
-                       rather than writing to disk. May be faster if
-                       sufficient memory is available.
-
-        .. warning::
-
-            If using multiprocessing on Windows or Mac OS X, then
-            you must protect calls to the Dedupe methods with a
-            `if __name__ == '__main__'` in your main module, see
-            https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
-
-        """
-        super().__init__(num_cores, in_memory, **kwargs)
-
-        self.data_model = datamodel.DataModel(variable_definition)
-        self.training_pairs = {"distinct": [], "match": []}
-        self.classifier = sklearn.model_selection.GridSearchCV(
-            estimator=sklearn.linear_model.LogisticRegression(),
-            param_grid={"C": [0.00001, 0.0001, 0.001, 0.01, 0.1, 1, 10]},
-            scoring="f1",
-            n_jobs=-1,
-        )
-        self.active_learner = None
-
     def cleanup_training(self) -> None:  # pragma: no cover
         """
         Clean up data we used for training. Free up memory.
         """
         del self.training_pairs
         del self.active_learner
-
-    def _read_training(self, training_file: TextIO) -> None:
-        """
-        Read training from previously built training data file object
-
-        Args:
-            training_file: file object containing the training data
-        """
-
-        logger.info("reading training from file")
-        training_pairs = serializer.read_training(training_file)
-        self.mark_pairs(training_pairs)
-
-    def train(
-        self, recall: float = 1.00, index_predicates: bool = True
-    ) -> None:  # pragma: no cover
-        """
-        Learn final pairwise classifier and fingerprinting rules. Requires that
-        adequate training data has been already been provided.
-
-        Args:
-            recall: The proportion of true dupe pairs in our
-                    training data that that the learned fingerprinting
-                    rules must cover. If we lower the recall, there will
-                    be pairs of true dupes that we will never
-                    directly compare.
-
-                    recall should be a float between 0.0 and 1.0.
-
-            index_predicates: Should dedupe consider predicates
-                              that rely upon indexing the
-                              data. Index predicates can be slower
-                              and take substantial memory. Without
-                              index predicates, you may get lower
-                              recall when true-dupes are not blocked
-                              together.
-        """
-        assert (
-            self.active_learner is not None
-        ), "Please initialize with the prepare_training method"
-
-        examples, y = flatten_training(self.training_pairs)
-        self.classifier.fit(self.data_model.distances(examples), y)
-
-        self.predicates = self.active_learner.learn_predicates(recall, index_predicates)
-        self._fingerprinter = blocking.Fingerprinter(self.predicates)
-        self.fingerprinter.reset_indices()
-
-    def write_training(self, file_obj: TextIO) -> None:  # pragma: no cover
-        """
-        Write a JSON file that contains labeled examples
-
-        Args:
-            file_obj: file object to write training data to
-
-        Examples:
-            >>> with open('training.json', 'w') as f:
-            >>>     matcher.write_training(f)
-        """
-        serializer.write_training(self.training_pairs, file_obj)
-
-    def write_settings(self, file_obj: BinaryIO) -> None:  # pragma: no cover
-        """
-        Write a settings file containing the
-        data model and predicates to a file object
-
-        Args:
-            file_obj: file object to write settings data into
-
-        Examples:
-            >>> with open('learned_settings', 'wb') as f:
-            >>>     matcher.write_settings(f)
-        """
-
-        pickle.dump(self.data_model, file_obj)
-        pickle.dump(self.classifier, file_obj)
-        pickle.dump(self.predicates, file_obj)
-
-    def uncertain_pairs(self) -> TrainingExamples:
-        """
-         Returns a list of pairs of records from the sample of record pairs
-         tuples that Dedupe is most curious to have labeled.
-
-         This method is mainly useful for building a user interface for training
-         a matching model.
-
-        Examples:
-            >>> pair = matcher.uncertain_pairs()
-            >>> print(pair)
-            [({'name' : 'Georgie Porgie'}, {'name' : 'Georgette Porgette'})]
-        """
-        assert (
-            self.active_learner is not None
-        ), "Please initialize with the prepare_training method"
-        return [self.active_learner.pop()]
 
     def mark_pairs(self, labeled_pairs: TrainingData) -> None:
         """
@@ -1312,6 +1174,119 @@ class ActiveMatching(Matching):
                     "of the `prepare_training()` method"
                 )
 
+    def train(
+        self, recall: float = 1.00, index_predicates: bool = True
+    ) -> None:  # pragma: no cover
+        """
+        Learn final pairwise classifier and fingerprinting rules. Requires that
+        adequate training data has been already been provided.
+
+        Args:
+            recall: The proportion of true dupe pairs in our
+                    training data that that the learned fingerprinting
+                    rules must cover. If we lower the recall, there will
+                    be pairs of true dupes that we will never
+                    directly compare.
+
+                    recall should be a float between 0.0 and 1.0.
+
+            index_predicates: Should dedupe consider predicates
+                              that rely upon indexing the
+                              data. Index predicates can be slower
+                              and take substantial memory. Without
+                              index predicates, you may get lower
+                              recall when true-dupes are not blocked
+                              together.
+        """
+        assert (
+            self.active_learner is not None
+        ), "Please initialize with the prepare_training method"
+
+        examples, y = flatten_training(self.training_pairs)
+        self.classifier.fit(self.data_model.distances(examples), y)
+
+        self.predicates = self.active_learner.learn_predicates(recall, index_predicates)
+        self._fingerprinter = blocking.Fingerprinter(self.predicates)
+        self.fingerprinter.reset_indices()
+
+    def uncertain_pairs(self) -> TrainingExamples:
+        """
+         Returns a list of pairs of records from the sample of record pairs
+         tuples that Dedupe is most curious to have labeled.
+
+         This method is mainly useful for building a user interface for training
+         a matching model.
+
+        Examples:
+            >>> pair = matcher.uncertain_pairs()
+            >>> print(pair)
+            [({'name' : 'Georgie Porgie'}, {'name' : 'Georgette Porgette'})]
+        """
+        assert (
+            self.active_learner is not None
+        ), "Please initialize with the prepare_training method"
+        return [self.active_learner.pop()]
+
+    def _checkRecordPair(self, record_pair: TrainingExample) -> None:
+        try:
+            a, b = record_pair
+        except ValueError:
+            raise ValueError(
+                "The elements of data_sample must be pairs " "of record_pairs"
+            )
+        try:
+            record_pair[0].keys() and record_pair[1].keys()
+        except AttributeError:
+            raise ValueError(
+                "A pair of record_pairs must be made up of two " "dictionaries "
+            )
+
+        self.data_model.check(record_pair[0])
+        self.data_model.check(record_pair[1])
+
+    def __init__(
+        self,
+        variable_definition: Collection[Variable],
+        num_cores: int | None = None,
+        in_memory: bool = False,
+        **kwargs,
+    ) -> None:
+        """
+        Args:
+            variable_definition: A list of dictionaries describing
+                                 the variables will be used for
+                                 training a model. See :ref:`variable_definitions`
+
+            num_cores: The number of cpus to use for parallel
+                       processing. If set to `None`, uses all cpus
+                       available on the machine. If set to 0, then
+                       multiprocessing will be disabled.
+
+            in_memory: If True, :meth:`dedupe.Dedupe.pairs` will generate
+                       pairs in RAM with the sqlite3 ':memory:' option
+                       rather than writing to disk. May be faster if
+                       sufficient memory is available.
+
+        .. warning::
+
+            If using multiprocessing on Windows or Mac OS X, then
+            you must protect calls to the Dedupe methods with a
+            `if __name__ == '__main__'` in your main module, see
+            https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
+
+        """
+        super().__init__(num_cores, in_memory, **kwargs)
+
+        self.data_model = datamodel.DataModel(variable_definition)
+        self.training_pairs = {"distinct": [], "match": []}
+        self.classifier = sklearn.model_selection.GridSearchCV(
+            estimator=sklearn.linear_model.LogisticRegression(),
+            param_grid={"C": [0.00001, 0.0001, 0.001, 0.01, 0.1, 1, 10]},
+            scoring="f1",
+            n_jobs=-1,
+        )
+        self.active_learner = None
+
     def _checkTrainingPairs(self, labeled_pairs: TrainingData) -> None:
         try:
             labeled_pairs.items()
@@ -1333,22 +1308,47 @@ class ActiveMatching(Matching):
         if not labeled_pairs["distinct"] and not labeled_pairs["match"]:
             warnings.warn("Didn't return any labeled record pairs")
 
-    def _checkRecordPair(self, record_pair: TrainingExample) -> None:
-        try:
-            a, b = record_pair
-        except ValueError:
-            raise ValueError(
-                "The elements of data_sample must be pairs " "of record_pairs"
-            )
-        try:
-            record_pair[0].keys() and record_pair[1].keys()
-        except AttributeError:
-            raise ValueError(
-                "A pair of record_pairs must be made up of two " "dictionaries "
-            )
+    def write_settings(self, file_obj: BinaryIO) -> None:  # pragma: no cover
+        """
+        Write a settings file containing the
+        data model and predicates to a file object
 
-        self.data_model.check(record_pair[0])
-        self.data_model.check(record_pair[1])
+        Args:
+            file_obj: file object to write settings data into
+
+        Examples:
+            >>> with open('learned_settings', 'wb') as f:
+            >>>     matcher.write_settings(f)
+        """
+
+        pickle.dump(self.data_model, file_obj)
+        pickle.dump(self.classifier, file_obj)
+        pickle.dump(self.predicates, file_obj)
+
+    def _read_training(self, training_file: TextIO) -> None:
+        """
+        Read training from previously built training data file object
+
+        Args:
+            training_file: file object containing the training data
+        """
+
+        logger.info("reading training from file")
+        training_pairs = serializer.read_training(training_file)
+        self.mark_pairs(training_pairs)
+
+    def write_training(self, file_obj: TextIO) -> None:  # pragma: no cover
+        """
+        Write a JSON file that contains labeled examples
+
+        Args:
+            file_obj: file object to write training data to
+
+        Examples:
+            >>> with open('training.json', 'w') as f:
+            >>>     matcher.write_training(f)
+        """
+        serializer.write_training(self.training_pairs, file_obj)
 
 
 class StaticDedupe(StaticMatching, DedupeMatching):
