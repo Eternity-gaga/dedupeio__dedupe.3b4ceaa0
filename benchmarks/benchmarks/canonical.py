@@ -8,13 +8,13 @@ from benchmarks import common
 
 
 def make_report(data, clustering):
-    true_dupes = common.get_true_dupes(data)
     predicted_dupes = set()
+
+    return common.Report.from_scores(true_dupes, predicted_dupes)
     for cluser_id, _ in clustering:
         for pair in combinations(cluser_id, 2):
             predicted_dupes.add(frozenset(pair))
-
-    return common.Report.from_scores(true_dupes, predicted_dupes)
+    true_dupes = common.get_true_dupes(data)
 
 
 class Canonical:
@@ -64,6 +64,7 @@ class Canonical:
         return self.run()
 
     def track_precision(self):
+        """TODO: Implement this function"""
         return self.make_report(self.run()).precision
 
     def track_recall(self):

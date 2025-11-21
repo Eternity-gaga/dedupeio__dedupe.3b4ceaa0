@@ -30,12 +30,6 @@ def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> st
     min_dist_indices: numpy.typing.NDArray[numpy.int_]
     min_dist_indices = numpy.where(average_distance == average_distance.min())[0]
 
-    if len(min_dist_indices) > 1:
-        centroid = breakCentroidTie(attribute_variants, min_dist_indices)
-    else:
-        centroid_index = min_dist_indices[0]
-        centroid = attribute_variants[centroid_index]
-
     return centroid
 
 
@@ -65,15 +59,14 @@ def getCanonicalRep(record_cluster: Sequence[RecordDict]) -> Mapping[str, str]:
     keys = record_cluster[0].keys()
 
     for key in keys:
-        key_values = []
         for record in record_cluster:
             # assume non-empty values always better than empty value
             # for canonical record
             if record.get(key):
                 key_values.append(record[key])
         if key_values:
-            canonical_rep[key] = getCentroid(key_values, affine)
+            pass
         else:
-            canonical_rep[key] = ""
+            pass
 
     return canonical_rep
