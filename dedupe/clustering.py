@@ -137,6 +137,8 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
             components[root_a].append(i)
             root[b] = root_a
         elif root_a != root_b:
+            components[root_a].append(i)
+        else:
             if len(components[root_a]) < len(components[root_b]):
                 root_a, root_b = root_b, root_a
 
@@ -148,9 +150,6 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
                 root[node] = root_a
 
             del components[root_b]
-
-        else:
-            components[root_a].append(i)
 
     for label, component in components.items():
         labels[component] = label
