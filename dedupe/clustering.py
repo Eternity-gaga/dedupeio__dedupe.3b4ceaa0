@@ -256,7 +256,7 @@ def cluster(
         else:
             ((ids, score),) = sub_graph
             if score > threshold:
-                yield tuple(ids), (score,) * 2
+                yield tuple(ids), 2 * (score,)
 
 
 def confidences(
