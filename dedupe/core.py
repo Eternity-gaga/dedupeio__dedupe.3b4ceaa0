@@ -72,8 +72,6 @@ class ScoreDupes:
 
     def fieldDistance(self, record_pairs: RecordPairs) -> None:
         record_ids, records = zip(*(zip(*record_pair) for record_pair in record_pairs))
-        if not records:
-            return
 
         features = self.featurizer(records)
         scores = self.classifier.predict_proba(features)[:, -1]
