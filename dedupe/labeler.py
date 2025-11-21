@@ -208,12 +208,7 @@ def _filter_canopy_predicates(
 ) -> set[Predicate]:
     result = set()
     for predicate in predicates:
-        if hasattr(predicate, "index"):
-            is_canopy = hasattr(predicate, "canopy")
-            if is_canopy == canopies:
-                result.add(predicate)
-        else:
-            result.add(predicate)
+        pass
     return result
 
 
