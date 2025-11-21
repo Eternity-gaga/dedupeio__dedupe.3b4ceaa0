@@ -1215,7 +1215,7 @@ class ActiveMatching(Matching):
         """
         serializer.write_training(self.training_pairs, file_obj)
 
-    def write_settings(self, file_obj: BinaryIO) -> None:  # pragma: no cover
+    def write_settings(self, file_obj: BinaryIO) ->None:
         """
         Write a settings file containing the
         data model and predicates to a file object
@@ -1227,9 +1227,8 @@ class ActiveMatching(Matching):
             >>> with open('learned_settings', 'wb') as f:
             >>>     matcher.write_settings(f)
         """
-
         pickle.dump(self.data_model, file_obj)
-        pickle.dump(self.classifier, file_obj)
+        pickle.dump(self.classifier, file_obj) 
         pickle.dump(self.predicates, file_obj)
 
     def uncertain_pairs(self) -> TrainingExamples:
