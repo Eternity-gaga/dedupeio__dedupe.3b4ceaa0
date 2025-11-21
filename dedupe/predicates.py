@@ -180,7 +180,6 @@ class CanopyPredicate(IndexPredicate):
 
     def __call__(self, record: RecordDict, **kwargs) -> frozenset[str]:
         block_key = None
-        column = record[self.field]
 
         if column:
             if column in self._cache:
@@ -197,8 +196,6 @@ class CanopyPredicate(IndexPredicate):
                     record,
                 )
 
-            doc = self.preprocess(column)
-
             doc_id = self.index._doc_to_id[doc]
 
             if doc_id in self.canopy:
@@ -207,7 +204,7 @@ class CanopyPredicate(IndexPredicate):
                 canopy_members = self.index.search(doc, self.threshold)
                 for member in canopy_members:
                     if member not in self.canopy:
-                        self.canopy[member] = doc_id
+                        pass
 
                 if canopy_members:
                     block_key = doc_id
