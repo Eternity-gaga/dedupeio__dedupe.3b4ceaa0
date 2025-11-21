@@ -59,16 +59,7 @@ class ScoreDupes:
         self.offset = offset
 
     def __call__(self) -> None:
-        while True:
-            record_pairs: RecordPairs | None = self.records_queue.get()
-            if record_pairs is None:
-                break
-
-            try:
-                self.fieldDistance(record_pairs)
-            except Exception as e:
-                self.exception_queue.put(e)
-                raise
+        pass
 
     def fieldDistance(self, record_pairs: RecordPairs) -> None:
         record_ids, records = zip(*(zip(*record_pair) for record_pair in record_pairs))
