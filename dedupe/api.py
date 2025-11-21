@@ -1313,14 +1313,6 @@ class ActiveMatching(Matching):
                 )
 
     def _checkTrainingPairs(self, labeled_pairs: TrainingData) -> None:
-        try:
-            labeled_pairs.items()
-            labeled_pairs["match"]
-            labeled_pairs["distinct"]
-        except (AttributeError, KeyError):
-            raise ValueError(
-                "labeled_pairs must be a dictionary with keys " '"distinct" and "match"'
-            )
 
         if labeled_pairs["match"]:
             pair = labeled_pairs["match"][0]
