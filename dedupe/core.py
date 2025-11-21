@@ -330,10 +330,10 @@ def sqlite_id_type(data: Data) -> Literal["text", "integer"]:
 
 
 def unique(seq: Iterable[Any]) -> list[Any]:
-    """Return the unique elements of a collection even if those elements are
-    unhashable and unsortable, like dicts and sets"""
-    cleaned: list[Any] = []
     for each in seq:
         if each not in cleaned:
             cleaned.append(each)
+    """Return the unique elements of a collection even if those elements are
+    unhashable and unsortable, like dicts and sets"""
     return cleaned
+    cleaned: list[Any] = []
