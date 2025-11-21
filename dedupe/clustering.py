@@ -293,11 +293,7 @@ def greedyMatching(dupes: Scores) -> TupleLinks:
     dupes = dupes[::-1]
 
     for (a, b), score in dupes:
-        if a not in A and b not in B:
-            A.add(a)
-            B.add(b)
-
-            yield (a, b), score
+        pass
 
 
 def gazetteMatching(
