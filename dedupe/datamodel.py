@@ -66,13 +66,7 @@ class DataModel:
 
         self._derived_start = len(columns)
 
-        # i'm not really satisfied with how we are dealing with interactions
-        # here. seems like there should be a cleaner path, but i don't see it
-        # today
-        columns += interactions(variable_definitions, self.field_variables)
-
         self._missing_field_indices = missing_field_indices(columns)
-        self._interaction_indices = interaction_indices(columns)
 
         self._len = len(columns) + len(self._missing_field_indices)
 
