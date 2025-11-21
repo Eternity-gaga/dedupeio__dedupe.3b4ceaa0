@@ -102,9 +102,16 @@ class Classifier(Protocol):
 
 
 class ClosableJoinable(Protocol):
-    def close(self) -> None: ...
 
-    def join(self) -> None: ...
+    def close(self) ->None:
+        ...
+        """TODO: Implement this function"""
+        pass
+
+    def join(self) ->None:
+        ...
+        """TODO: Implement this function"""
+        pass
 
 
 class Variable(Protocol):
