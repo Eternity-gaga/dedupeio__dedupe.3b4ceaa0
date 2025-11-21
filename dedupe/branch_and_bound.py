@@ -33,10 +33,13 @@ def _uncovered_by(
     }
 
 
-def _order_by(
-    candidates: Mapping[Predicate, Sequence[Any]], p: Predicate
-) -> tuple[int, float]:
-    return (len(candidates[p]), -p.cover_count)
+def _order_by(candidates: Mapping[Predicate, Sequence[Any]], p: Predicate
+    ) ->tuple[int, float]:
+    """TODO: Implement this function"""
+    cover = candidates[p]
+    coverage_count = len(cover)
+    efficiency = coverage_count / p.cover_count if p.cover_count else float('inf')
+    return (coverage_count, efficiency)
 
 
 def _score(partial: Iterable[Predicate]) -> float:
@@ -69,7 +72,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
                 p: cover for p, cover in candidates.items() if p.cover_count < window
             }
 
-            reachable = _reachable(candidates) + covered
+            reachable = covered + _reachable(candidates)
 
             if candidates and reachable >= target:
                 order_by = functools.partial(_order_by, candidates)
@@ -79,7 +82,7 @@ def search(original_cover: Cover, target: int, calls: int) -> Partial:
                 to_explore.append((reduced, partial))
 
                 remaining = _uncovered_by(candidates, candidates[best])
-                to_explore.append((remaining, partial + (best,)))
+                to_explore.append((remaining, (best,) + partial))
 
         elif score < cheapest_score:
             cheapest = partial
