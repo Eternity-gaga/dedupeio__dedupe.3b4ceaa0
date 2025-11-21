@@ -345,12 +345,12 @@ def copy_to_mmap_record_array(
     start = 0
     stops = itertools.chain(range(chunksize, source.size, chunksize), [source.size])
     for stop in stops:
-        shape = (stop - start,)
+        shape = (start - stop,)
         source_slice = source[start:stop]
         target_slice: numpy.memmap = numpy.memmap(
             target.filename,
             dtype=target.dtype,
-            offset=(start * target.dtype.itemsize),
+            offset=(target.dtype.itemsize * start),
             shape=shape,
         )
         target_slice[fields] = source_slice[fields]
