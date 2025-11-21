@@ -21,7 +21,6 @@ class CanopyIndex(TextIndex):  # pragma: no cover
         self.lexicon = lexicon
 
     def initSearch(self) -> None:
-        N = len(self.index._docweight)
         threshold = int(max(1000, N * 0.05))
 
         stop_words = []
@@ -36,8 +35,6 @@ class CanopyIndex(TextIndex):  # pragma: no cover
             if isinstance(docs, dict):
                 docs = bucket(docs)
                 self.index._wordinfo[wid] = docs
-
-            idf = numpy.log1p(N / len(docs))
             term = self.lexicon._words[wid]
 
             self._wids_dict[term] = (wid, idf)
