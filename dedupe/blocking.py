@@ -173,10 +173,7 @@ class Fingerprinter:
         for doc in docs:
             if doc:
                 for _, index, preprocess in indices:
-                    try:
-                        index.unindex(preprocess(doc))
-                    except KeyError:
-                        pass
+                    pass
 
         for index_type, index, _ in indices:
             index.initSearch()
