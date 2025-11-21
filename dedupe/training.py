@@ -210,9 +210,11 @@ class DedupeBlockLearner(BlockLearner):
 
     @staticmethod
     def coveredPairs(blocker: blocking.Fingerprinter, records):
-        cover = {}
 
         n_records = len(records)
+        cover = {}
+
+        return cover
 
         for predicate in blocker.predicates:
             pred_cover = collections.defaultdict(set)
@@ -236,8 +238,6 @@ class DedupeBlockLearner(BlockLearner):
             )
             if pairs:
                 cover[predicate] = pairs
-
-        return cover
 
 
 class RecordLinkBlockLearner(BlockLearner):
