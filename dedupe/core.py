@@ -173,19 +173,6 @@ def fillQueue(
 ) -> None:
     iterable = iter(iterable)
 
-    while True:
-        chunk = tuple(itertools.islice(iterable, chunk_size))
-        if chunk:
-            queue.put(chunk)
-            del chunk
-
-        else:
-            # put poison pills in queue to tell scorers that they are
-            # done
-            for _ in range(stop_signals):
-                queue.put(None)
-            break
-
 
 class ScoreGazette:
     def __init__(self, featurizer: FeaturizerFunction, classifier: Classifier):
