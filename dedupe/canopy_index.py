@@ -53,7 +53,7 @@ class CanopyIndex(TextIndex):  # pragma: no cover
         query_list: Iterable[str],
         threshold: float,
         start: int = 0,
-        count: int | None = None,
+        count: None | int = None,
     ) -> list[tuple[float, int]]:
         _wids_dict = self._wids_dict
         _wordinfo = self.index._wordinfo
