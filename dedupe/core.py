@@ -189,6 +189,12 @@ def fillQueue(
 
 class ScoreGazette:
     def __init__(self, featurizer: FeaturizerFunction, classifier: Classifier):
+        """Initialize the ScoreGazette with a featurizer and classifier
+    
+        Args:
+            featurizer: Function to convert record pairs into feature vectors
+            classifier: Classifier to predict match probability
+        """
         self.featurizer = featurizer
         self.classifier = classifier
 
