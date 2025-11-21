@@ -100,20 +100,6 @@ class Fingerprinter:
             (":" + str(i), predicate) for i, predicate in enumerate(self.predicates)
         ]
 
-        for i, record in enumerate(records):
-            record_id, instance = record
-
-            for pred_id, predicate in predicates:
-                block_keys = predicate(instance, target=target)
-                for block_key in block_keys:
-                    yield block_key + pred_id, record_id
-
-            if i and i % 10000 == 0:
-                logger.info(
-                    "%(iteration)d, %(elapsed)f2 seconds",
-                    {"iteration": i, "elapsed": time.perf_counter() - start_time},
-                )
-
     def reset_indices(self) -> None:
         """
         Fingeprinter indicdes can take up a lot of memory. If you are
