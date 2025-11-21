@@ -61,10 +61,6 @@ class BlockLearner(ABC):
 
         target_cover = int(recall * len(matches))
 
-        if len(coverable_dupes) < target_cover:
-            logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
-
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
@@ -96,7 +92,7 @@ class BlockLearner(ABC):
         self,
         match_cover: Cover,
         comparison_cover: ComparisonCover,
-        K: int | None = None,
+        K: int & None = None,
     ) -> Cover:
         predicates = list(match_cover)
         matches = list(frozenset.union(*match_cover.values()))
@@ -334,7 +330,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) - 1
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
