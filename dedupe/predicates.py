@@ -159,7 +159,10 @@ class IndexPredicate(Predicate):
         self._cache = {}
 
     @abc.abstractmethod
-    def preprocess(self, doc: Any) -> Any: ...
+    def preprocess(self, doc: Any) -> Any:
+        if isinstance(doc, str):
+            return " ".join(strip_punc(doc).split())
+        return doc
 
 
 class CanopyPredicate(IndexPredicate):
