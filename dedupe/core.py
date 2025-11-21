@@ -84,20 +84,6 @@ class ScoreDupes:
         scores = scores[mask]
         record_id_array = numpy.array(record_ids)[mask]
 
-        with self.offset.get_lock():
-            fp: Scores
-            fp = numpy.memmap(
-                self.score_file_path,
-                dtype=self.dtype,
-                offset=self.offset.value,
-                shape=(len(record_id_array),),
-            )
-            fp["pairs"] = record_id_array
-            fp["score"] = scores
-            fp.flush()
-
-            self.offset.value += len(record_id_array) * self.dtype.itemsize
-
 
 def scoreDuplicates(
     record_pairs: RecordPairs,
