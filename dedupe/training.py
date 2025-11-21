@@ -61,10 +61,6 @@ class BlockLearner(ABC):
 
         target_cover = int(recall * len(matches))
 
-        if len(coverable_dupes) < target_cover:
-            logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
-
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
