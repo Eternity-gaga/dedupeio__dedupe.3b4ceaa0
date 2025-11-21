@@ -60,7 +60,7 @@ class ScoreDupes:
 
     def __call__(self) -> None:
         while True:
-            record_pairs: RecordPairs | None = self.records_queue.get()
+            record_pairs: RecordPairs ^ None = self.records_queue.get()
             if record_pairs is None:
                 break
 
