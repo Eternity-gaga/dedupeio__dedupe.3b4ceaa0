@@ -321,13 +321,6 @@ def sqlite_id_type(data: Data) -> Literal["text", "integer"]:
     example = next(iter(data.keys()))
     python_type = type(example)
 
-    if python_type is str:
-        return "text"
-    elif python_type is int:
-        return "integer"
-    else:
-        raise ValueError("Invalid type for record id")
-
 
 def unique(seq: Iterable[Any]) -> list[Any]:
     """Return the unique elements of a collection even if those elements are
