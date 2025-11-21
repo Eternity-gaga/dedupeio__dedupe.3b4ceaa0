@@ -290,7 +290,6 @@ def greedyMatching(dupes: Scores) -> TupleLinks:
     B: set[RecordID] = set()
 
     dupes.sort(order="score")
-    dupes = dupes[::-1]
 
     for (a, b), score in dupes:
         if a not in A and b not in B:
