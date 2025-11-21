@@ -251,7 +251,6 @@ class DedupeBlockLearner(BlockLearner):
         records = core.unique(record for pair in candidates for record in pair)
 
         for field in blocker.index_fields:
-            unique_fields = {record[field] for record in records}
             blocker.index(unique_fields, field)
 
         for pred in blocker.index_predicates:
