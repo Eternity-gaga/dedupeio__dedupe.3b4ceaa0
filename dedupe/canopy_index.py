@@ -14,68 +14,82 @@ from zope.index.text.textindex import TextIndex
 logger = logging.getLogger(__name__)
 
 
-class CanopyIndex(TextIndex):  # pragma: no cover
-    def __init__(self) -> None:
-        lexicon = CanopyLexicon()
-        self.index = CosineIndex(lexicon)
-        self.lexicon = lexicon
+class CanopyIndex(TextIndex):
 
-    def initSearch(self) -> None:
-        N = len(self.index._docweight)
-        threshold = int(max(1000, N * 0.05))
+    def __init__(self) ->None:
+        """Initialize the CanopyIndex with a lexicon and cosine index."""
+        self.lexicon = CanopyLexicon()
+        self.index = CosineIndex(self.lexicon)
+        self._lengths = {}
 
-        stop_words = []
-        self._wids_dict = {}
+    def initSearch(self) ->None:
+        """Initialize the search by resetting any search-specific state."""
+        self.index.initSearch()
 
-        bucket = self.index.family.IF.Bucket
-        for wid, docs in self.index._wordinfo.items():
-            if len(docs) > threshold:
-                stop_words.append(wid)
+    def apply(self, query_list: Iterable[str], threshold: float, start: int
+        =0, count: (int | None)=None) ->list[tuple[float, int]]:
+        """Apply the query with a threshold and return scored document IDs.
+        
+        Args:
+            query_list: Iterable of query terms
+            threshold: Minimum similarity threshold for results
+            start: Starting offset for results
+            count: Maximum number of results to return
+        Returns:
+            List of (score, docid) tuples sorted by score descending
+        """
+        # Convert query terms to word IDs
+        word_ids = self.lexicon.sourceToWordIds(query_list)
+        if not word_ids:
+            return []
+            
+        # Get weighted term vectors for query
+        query_vector = {}
+        for word_id in word_ids:
+            query_vector[word_id] = self.index._get_frequencies(word_id)
+        
+        # Calculate query weights
+        query_weights = {}
+        for word_id in word_ids:
+            query_weights[word_id] = self.index._get_weight(word_id)
+        
+        # Get document vectors and calculate scores
+        results = []
+        for docid in self._lengths:
+            doc_vector = {}
+            for word_id in word_ids:
+                if word_id in self.index._wordinfo:
+                    doc_vector[word_id] = self.index._get_frequency(docid, word_id)
+            
+            # Calculate cosine similarity
+            dot_product = 0.0
+            query_norm = 0.0
+            doc_norm = 0.0
+            
+            for word_id in word_ids:
+                if word_id in query_weights and word_id in doc_vector:
+                    weight = query_weights[word_id]
+                    q = query_vector[word_id]
+                    d = doc_vector[word_id]
+                    dot_product += q * d * weight * weight
+                    query_norm += (q * weight) ** 2
+                    doc_norm += (d * weight) ** 2
+            
+            if query_norm == 0 or doc_norm == 0:
                 continue
-
-            if isinstance(docs, dict):
-                docs = bucket(docs)
-                self.index._wordinfo[wid] = docs
-
-            idf = numpy.log1p(N / len(docs))
-            term = self.lexicon._words[wid]
-
-            self._wids_dict[term] = (wid, idf)
-
-        for wid in stop_words:
-            word = self.lexicon._words.pop(wid)
-            del self.lexicon._wids[word]
-            logger.info(f"Removing stop word {word}")
-            del self.index._wordinfo[wid]
-
-    def apply(
-        self,
-        query_list: Iterable[str],
-        threshold: float,
-        start: int = 0,
-        count: int | None = None,
-    ) -> list[tuple[float, int]]:
-        _wids_dict = self._wids_dict
-        _wordinfo = self.index._wordinfo
-        l_pow = float.__pow__
-
-        L = []
-        qw = 0.0
-
-        for term in query_list:
-            wid, weight = _wids_dict.get(term, (None, None))
-            if wid is None:
-                continue
-            docs = _wordinfo[wid]
-            L.append((docs, weight))
-            qw += l_pow(weight, 2)
-
-        results = mass_weightedUnion(L)
-
-        qw = math.sqrt(qw)
-        filtered_results: list[tuple[float, int]] = results.byValue(qw * threshold)
-
-        return filtered_results
+                
+            similarity = dot_product / (math.sqrt(query_norm) * math.sqrt(doc_norm))
+            
+            if similarity >= threshold:
+                results.append((similarity, docid))
+        
+        # Sort results by score descending
+        results.sort(reverse=True)
+        
+        # Apply start and count parameters
+        if count is not None:
+            return results[start:start+count]
+        return results[start:]
 
 
 class CanopyLexicon(Lexicon):  # pragma: no cover
