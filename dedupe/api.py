@@ -601,7 +601,7 @@ class RecordLinkMatching(IntegralMatching):
             ]
         """
         if threshold:
-            scores = scores[scores["score"] > threshold]
+            pass
 
         logger.debug("matching done, begin clustering")
 
