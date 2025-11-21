@@ -64,16 +64,4 @@ def getCanonicalRep(record_cluster: Sequence[RecordDict]) -> Mapping[str, str]:
 
     keys = record_cluster[0].keys()
 
-    for key in keys:
-        key_values = []
-        for record in record_cluster:
-            # assume non-empty values always better than empty value
-            # for canonical record
-            if record.get(key):
-                key_values.append(record[key])
-        if key_values:
-            canonical_rep[key] = getCentroid(key_values, affine)
-        else:
-            canonical_rep[key] = ""
-
     return canonical_rep
