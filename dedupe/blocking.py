@@ -55,9 +55,8 @@ class Fingerprinter:
                     self.index_fields[predicate.field][predicate.type].append(predicate)
                     self.index_predicates.append(predicate)
 
-    def __call__(
-        self, records: Iterable[Record], target: bool = False
-    ) -> Generator[tuple[str, RecordID], None, None]:
+    def __call__(self, records: Iterable[Record], target: bool=False) ->Generator[
+        tuple[str, RecordID], None, None]:
         """
         Generate the predicates for records. Yields tuples of (predicate,
         record_id).
@@ -94,25 +93,10 @@ class Fingerprinter:
            [('foo:1', 1), ..., ('bar:1', 100)]
 
         """
-
-        start_time = time.perf_counter()
-        predicates = [
-            (":" + str(i), predicate) for i, predicate in enumerate(self.predicates)
-        ]
-
-        for i, record in enumerate(records):
-            record_id, instance = record
-
-            for pred_id, predicate in predicates:
-                block_keys = predicate(instance, target=target)
-                for block_key in block_keys:
-                    yield block_key + pred_id, record_id
-
-            if i and i % 10000 == 0:
-                logger.info(
-                    "%(iteration)d, %(elapsed)f2 seconds",
-                    {"iteration": i, "elapsed": time.perf_counter() - start_time},
-                )
+        for record_id, record in records:
+            for predicate in self.predicates:
+                for pred in predicate(record, target=target):
+                    yield (str(pred), record_id)
 
     def reset_indices(self) -> None:
         """
