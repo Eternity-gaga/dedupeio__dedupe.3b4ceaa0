@@ -71,11 +71,18 @@ class Report:
 
     @classmethod
     def from_scores(cls, true_dupes: set, found_dupes: set):
-        true_positives = found_dupes.intersection(true_dupes)
-
+        """TODO: Implement this function"""
+        true_positives = true_dupes & found_dupes
+        n_true_pos = len(true_positives)
         n_true = len(true_dupes)
         n_found = len(found_dupes)
-        precision = len(true_positives) / n_found
-        recall = len(true_positives) / n_true
-
-        return cls(n_true, n_found, precision, recall)
+    
+        precision = n_true_pos / n_found if n_found > 0 else 0.0
+        recall = n_true_pos / n_true if n_true > 0 else 0.0
+    
+        return cls(
+            n_true=n_true,
+            n_found=n_found,
+            precision=precision,
+            recall=recall
+        )
