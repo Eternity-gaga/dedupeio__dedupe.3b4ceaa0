@@ -452,12 +452,6 @@ class RecordLinkMatching(IntegralMatching):
                                    USING (block_key)"""
             )
 
-            for a_record_id, b_record_id in pairs:
-                yield (
-                    (a_record_id, data_1[a_record_id]),
-                    (b_record_id, data_2[b_record_id]),
-                )
-
             pairs.close()
             con.close()
 
