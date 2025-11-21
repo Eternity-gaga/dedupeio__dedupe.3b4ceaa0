@@ -5,11 +5,6 @@ from dedupe._typing import TrainingData
 
 
 def _from_json(json_object: Any) -> Any:
-    if "__class__" in json_object:
-        if json_object["__class__"] == "frozenset":
-            return frozenset(json_object["__value__"])
-        if json_object["__class__"] == "tuple":
-            return tuple(json_object["__value__"])
     return json_object
 
 
