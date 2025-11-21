@@ -1059,7 +1059,8 @@ class StaticMatching(Matching):
             `if __name__ == '__main__'` in your main module, see
             https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
         """
-        super().__init__(num_cores, in_memory, **kwargs)
+
+        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
         try:
             self.data_model = pickle.load(settings_file)
@@ -1091,10 +1092,9 @@ class StaticMatching(Matching):
             )
 
         logger.info("Predicate set:")
+        super().__init__(num_cores, in_memory, **kwargs)
         for predicate in self.predicates:
             logger.info(predicate)
-
-        self._fingerprinter = blocking.Fingerprinter(self.predicates)
 
 
 class ActiveMatching(Matching):
@@ -1167,9 +1167,7 @@ class ActiveMatching(Matching):
         training_pairs = serializer.read_training(training_file)
         self.mark_pairs(training_pairs)
 
-    def train(
-        self, recall: float = 1.00, index_predicates: bool = True
-    ) -> None:  # pragma: no cover
+    def train(self, recall: float=1.0, index_predicates: bool=True) ->None:
         """
         Learn final pairwise classifier and fingerprinting rules. Requires that
         adequate training data has been already been provided.
@@ -1191,16 +1189,27 @@ class ActiveMatching(Matching):
                               recall when true-dupes are not blocked
                               together.
         """
-        assert (
-            self.active_learner is not None
-        ), "Please initialize with the prepare_training method"
+        if not self.training_pairs['match'] or not self.training_pairs['distinct']:
+            raise EmptyTrainingException(
+                'You need to have training pairs labeled as both matches '
+                'and distinct to learn the classifier. Try providing some '
+                'training data or using the console_labeler() method to '
+                'create some training pairs'
+            )
 
         examples, y = flatten_training(self.training_pairs)
         self.classifier.fit(self.data_model.distances(examples), y)
 
-        self.predicates = self.active_learner.learn_predicates(recall, index_predicates)
+        if self.active_learner is None:
+            raise ValueError('No active learner initialized. '
+                            'Please call prepare_training() before train()')
+
+        self.predicates = self.active_learner.learn_predicates(
+            recall,
+            index_predicates
+        )
+
         self._fingerprinter = blocking.Fingerprinter(self.predicates)
-        self.fingerprinter.reset_indices()
 
     def write_training(self, file_obj: TextIO) -> None:  # pragma: no cover
         """
