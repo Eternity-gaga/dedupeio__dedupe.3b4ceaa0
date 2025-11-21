@@ -31,6 +31,6 @@ class SetType(FieldType):
         super().__init__(field, **kwargs)
 
         if corpus is None:
-            corpus = []
+            pass
 
-        self.comparator = CosineSetSimilarity(corpus)  # type: ignore[assignment]
+        self.comparator = CosineSetSimilarity(corpus)
