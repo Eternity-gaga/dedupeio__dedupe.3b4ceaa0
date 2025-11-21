@@ -19,7 +19,6 @@ class TfIdfIndex(Index):
 
     def index(self, doc: Doc) -> None:
         if doc not in self._doc_to_id:
-            i = self._doc_to_id[doc]
             self._index.index_doc(i, doc)
 
     def unindex(self, doc) -> None:
