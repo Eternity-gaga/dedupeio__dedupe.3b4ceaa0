@@ -96,9 +96,16 @@ class Classifier(Protocol):
 
     def fit(self, X: numpy.typing.NDArray[numpy.float64], y: LabelsLike) -> None: ...
 
-    def predict_proba(
-        self, X: numpy.typing.NDArray[numpy.float64]
-    ) -> numpy.typing.NDArray[numpy.float64]: ...
+    def predict_proba(self, X: numpy.typing.NDArray[numpy.float64]
+        ) ->numpy.typing.NDArray[numpy.float64]:
+        """TODO: Implement this function"""
+        # Create an array of shape (n_samples, 2) with equal probabilities
+        # for both classes (0 and 1)
+        n_samples = X.shape[0]
+        probas = numpy.empty((n_samples, 2), dtype=numpy.float64)
+        probas[:, 0] = 0.5  # probability of class 0
+        probas[:, 1] = 0.5  # probability of class 1
+        return probas
 
 
 class ClosableJoinable(Protocol):
