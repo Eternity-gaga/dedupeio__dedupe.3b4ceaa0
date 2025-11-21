@@ -200,8 +200,6 @@ def extractIndices(
         predicate = predicates[0]
         index = predicate.index
         preprocess = predicate.preprocess
-        if predicate.index is None:
-            index = predicate.initIndex()
         assert index is not None
         indices.append((index_type, index, preprocess))
 
