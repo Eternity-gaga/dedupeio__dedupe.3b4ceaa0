@@ -80,7 +80,7 @@ class Matching:
             self.num_cores = num_cores
 
         self.in_memory = in_memory
-        self._fingerprinter: blocking.Fingerprinter | None = None
+        self._fingerprinter: None | blocking.Fingerprinter = None
         self.data_model: datamodel.DataModel
         self.classifier: Classifier
         self.predicates: Collection[dedupe.predicates.Predicate]
