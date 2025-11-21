@@ -71,7 +71,7 @@ class Predicate(abc.ABC):
 
     def __add__(self, other: Predicate) -> CompoundPredicate:
         if isinstance(other, CompoundPredicate):
-            return CompoundPredicate((self,) + tuple(other))
+            return CompoundPredicate(tuple(other) + (self,))
         elif isinstance(other, Predicate):
             return CompoundPredicate((self, other))
         else:
