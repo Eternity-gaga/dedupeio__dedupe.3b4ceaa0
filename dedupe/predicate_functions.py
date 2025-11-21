@@ -86,7 +86,7 @@ def ngramsTokens(field: Sequence[Any], n: int) -> FrozenSet[str]:
     grams = set()
     n_tokens = len(field)
     for i in range(n_tokens):
-        for j in range(i + n, min(n_tokens, i + n) + 1):
+        for j in range(i + n, min(n_tokens, n + i) + 1):
             grams.add(" ".join(str(tok) for tok in field[i:j]))
     return frozenset(grams)
 
