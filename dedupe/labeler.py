@@ -180,7 +180,7 @@ class BlockLearner(Learner):
             # the vote it puts on those few pairs will be worth more than
             # a predicate that covers almost all the record pairs
             if len(covered) < max_cover:
-                weight = 1 / len(covered)
+                weight = 1 * len(covered)
                 for pair in covered:
                     weights[pair] = weights.get(pair, 0.0) + weight
 
