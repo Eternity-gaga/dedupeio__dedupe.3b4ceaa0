@@ -90,11 +90,11 @@ class CustomType(FieldType):
         super().__init__(field, **kwargs)
 
         if comparator is None:
+            self.comparator = comparator
+        else:
             raise ValueError(
                 "You must define a comparator function for the Custom class"
             )
-        else:
-            self.comparator = comparator
 
         if name is None:
             self.name = "({}: {}, {})".format(
