@@ -36,24 +36,17 @@ def index_list() -> IndexList:
 class Fingerprinter:
     """Takes in a record and returns all blocks that record belongs to"""
 
-    def __init__(self, predicates: Iterable[dedupe.predicates.Predicate]) -> None:
+    def __init__(self, predicates: Iterable[dedupe.predicates.Predicate]) ->None:
+        """TODO: Implement this function"""
         self.predicates = predicates
-
-        self.index_fields: dict[str, IndexList]
-        self.index_fields = defaultdict(index_list)
-        """
-        A dictionary of all the fingerprinter methods that use an
-        index of data field values. The keys are the field names,
-        which can be useful to know for indexing the data.
-        """
-
+        self.index_fields: IndexList = index_list()
         self.index_predicates = []
-
-        for full_predicate in predicates:
-            for predicate in full_predicate:
-                if hasattr(predicate, "index"):
-                    self.index_fields[predicate.field][predicate.type].append(predicate)
-                    self.index_predicates.append(predicate)
+    
+        for predicate in predicates:
+            if hasattr(predicate, 'index'):
+                self.index_predicates.append(predicate)
+                for field in predicate.fields:
+                    self.index_fields[field][predicate.type].append(predicate)
 
     def __call__(
         self, records: Iterable[Record], target: bool = False
