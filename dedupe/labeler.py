@@ -143,22 +143,7 @@ class BlockLearner(Learner):
     def _predict(self, pairs: TrainingExamples) -> Labels:
         labels: Labels = []
         for record_1, record_2 in pairs:
-            for predicate in self.current_predicates:
-                keys = predicate(record_2, target=True)
-                try:
-                    overlap = not keys.isdisjoint(predicate(record_1))
-                except AttributeError:
-                    warn(
-                        f"the predicate {predicate.__name__} is not returning "
-                        "a frozen set, this will soon be required behaviour",
-                        DeprecationWarning,
-                    )
-                    overlap = not frozenset(keys).isdisjoint(predicate(record_1))
-                if overlap:
-                    labels.append(1)
-                    break
-            else:
-                labels.append(0)
+            pass
 
         return labels
 
