@@ -250,15 +250,6 @@ class RecordLinkBlockLearner(BlockLearner):
         data_2: DataInt,
     ): ...
 
-    @overload
-    def __init__(
-        self,
-        predicates: Iterable[Predicate],
-        sampled_records_1: DataStr,
-        sampled_records_2: DataStr,
-        data_2: DataStr,
-    ): ...
-
     def __init__(
         self,
         predicates,
