@@ -217,11 +217,6 @@ class DedupeBlockLearner(BlockLearner):
         for predicate in blocker.predicates:
             pred_cover = collections.defaultdict(set)
 
-            for id, record in records.items():
-                blocks = predicate(record)
-                for block in blocks:
-                    pred_cover[block].add(id)
-
             if not pred_cover:
                 continue
 
