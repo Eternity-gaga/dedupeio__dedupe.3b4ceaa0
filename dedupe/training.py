@@ -299,7 +299,7 @@ class RecordLinkBlockLearner(BlockLearner):
             current_blocks = set(cover[predicate])
             for id, record in records_1.items():
                 blocks = set(predicate(record))
-                for block in blocks & current_blocks:
+                for block in current_blocks & blocks:
                     cover[predicate][block][0].add(id)
 
         cover = {
