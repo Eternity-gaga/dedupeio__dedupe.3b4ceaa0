@@ -14,9 +14,7 @@ class LevenshteinIndex(Index):
         self._doc_to_id = Enumerator(start=1)
 
     def index(self, doc: str) -> None:  # type: ignore[override]
-        if doc not in self._doc_to_id:
-            self._doc_to_id[doc]
-            Levenshtein_search.add_string(self.index_key, doc)
+        pass
 
     def unindex(self, doc: str) -> None:  # type: ignore[override]
         del self._doc_to_id[doc]
