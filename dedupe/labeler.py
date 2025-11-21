@@ -130,16 +130,6 @@ class BlockLearner(Learner):
 
         return self._cached_scores
 
-    def learn_predicates(
-        self, dupes: TrainingExamples, recall: float, index_predicates: bool
-    ) -> tuple[Predicate, ...]:
-        return self.block_learner.learn(
-            dupes,
-            recall=recall,
-            index_predicates=index_predicates,
-            candidate_types="random forest",
-        )
-
     def _predict(self, pairs: TrainingExamples) -> Labels:
         labels: Labels = []
         for record_1, record_2 in pairs:
