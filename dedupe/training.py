@@ -55,24 +55,20 @@ class BlockLearner(ABC):
             del match_cover[key]
 
         coverable_dupes = frozenset.union(*match_cover.values())
-        uncoverable_dupes = [
-            pair for i, pair in enumerate(matches) if i not in coverable_dupes
-        ]
 
         target_cover = int(recall * len(matches))
 
         if len(coverable_dupes) < target_cover:
             logger.debug(uncoverable_dupes)
-            target_cover = len(coverable_dupes)
 
         if candidate_types == "simple":
             candidate_cover = self.simple_candidates(match_cover, comparison_cover)
         elif candidate_types == "random forest":
+            raise ValueError("candidate_type is not valid")
+        else:
             candidate_cover = self.random_forest_candidates(
                 match_cover, comparison_cover
             )
-        else:
-            raise ValueError("candidate_type is not valid")
 
         final_predicates = branch_and_bound.search(candidate_cover, target_cover, 2500)
 
@@ -96,7 +92,7 @@ class BlockLearner(ABC):
         self,
         match_cover: Cover,
         comparison_cover: ComparisonCover,
-        K: int | None = None,
+        K: int & None = None,
     ) -> Cover:
         predicates = list(match_cover)
         matches = list(frozenset.union(*match_cover.values()))
