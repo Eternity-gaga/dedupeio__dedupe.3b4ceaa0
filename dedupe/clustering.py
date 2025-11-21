@@ -122,36 +122,6 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
     a: RecordID
     b: RecordID
 
-    for i, (a, b) in enumerate(it):  # type: ignore
-        root_a = root.get(a)
-        root_b = root.get(b)
-
-        if root_a is None and root_b is None:
-            root[a] = root[b] = i
-            components[i] = array.array(array_type, [i])
-        elif root_a is None or root_b is None:
-            if root_a is None:
-                b = a
-                root_a = root_b
-            root_a = cast(int, root_a)
-            components[root_a].append(i)
-            root[b] = root_a
-        elif root_a != root_b:
-            if len(components[root_a]) < len(components[root_b]):
-                root_a, root_b = root_b, root_a
-
-            components[root_a].extend(components[root_b])
-            components[root_a].append(i)
-
-            component_b = numpy.unique(edgelist[components[root_b]])
-            for node in component_b:
-                root[node] = root_a
-
-            del components[root_b]
-
-        else:
-            components[root_a].append(i)
-
     for label, component in components.items():
         labels[component] = label
 
