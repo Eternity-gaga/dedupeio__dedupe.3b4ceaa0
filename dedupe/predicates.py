@@ -72,10 +72,6 @@ class Predicate(abc.ABC):
     def __add__(self, other: Predicate) -> CompoundPredicate:
         if isinstance(other, CompoundPredicate):
             return CompoundPredicate((self,) + tuple(other))
-        elif isinstance(other, Predicate):
-            return CompoundPredicate((self, other))
-        else:
-            raise ValueError("Can only combine predicates")
 
 
 class SimplePredicate(Predicate):
