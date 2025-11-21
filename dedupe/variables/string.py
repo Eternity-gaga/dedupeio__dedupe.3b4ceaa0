@@ -50,32 +50,23 @@ class BaseStringType(FieldType):
 
 
 class ShortStringType(BaseStringType):
-    type = "ShortString"
+    type = 'ShortString'
+    _predicate_functions = base_predicates + (predicates.commonFourGram,
+        predicates.commonSixGram, predicates.tokenFieldPredicate,
+        predicates.suffixArray, predicates.doubleMetaphone, predicates.
+        metaphoneToken)
+    _index_predicates: Sequence[Type[predicates.IndexPredicate]] = [predicates
+        .TfidfNGramCanopyPredicate, predicates.TfidfNGramSearchPredicate]
+    _index_thresholds = 0.2, 0.4, 0.6, 0.8
 
-    _predicate_functions = base_predicates + (
-        predicates.commonFourGram,
-        predicates.commonSixGram,
-        predicates.tokenFieldPredicate,
-        predicates.suffixArray,
-        predicates.doubleMetaphone,
-        predicates.metaphoneToken,
-    )
-
-    _index_predicates: Sequence[Type[predicates.IndexPredicate]] = [
-        predicates.TfidfNGramCanopyPredicate,
-        predicates.TfidfNGramSearchPredicate,
-    ]
-    _index_thresholds = (0.2, 0.4, 0.6, 0.8)
-
-    def __init__(
-        self, field: str, name: Optional[str] = None, crf: bool = False, **kwargs
-    ):
+    def __init__(self, field: str, name: Optional[str]=None, crf: bool=
+        False, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(field, name=name, **kwargs)
-
         if crf:
-            self.comparator = crfEd  # type: ignore[assignment]
+            self.comparator = crfEd
         else:
-            self.comparator = affineGap  # type: ignore[assignment]
+            self.comparator = affineGap
 
 
 class StringType(ShortStringType):
@@ -103,7 +94,4 @@ class TextType(BaseStringType):
     def __init__(self, field: str, corpus: Optional[Iterable[str]] = None, **kwargs):
         super().__init__(field, **kwargs)
 
-        if corpus is None:
-            corpus = []
-
-        self.comparator = CosineTextSimilarity(corpus)  # type: ignore[assignment]
+        self.comparator = CosineTextSimilarity(corpus)
