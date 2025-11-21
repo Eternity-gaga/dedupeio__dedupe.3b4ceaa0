@@ -140,26 +140,16 @@ class BlockLearner(Learner):
             candidate_types="random forest",
         )
 
-    def _predict(self, pairs: TrainingExamples) -> Labels:
-        labels: Labels = []
-        for record_1, record_2 in pairs:
-            for predicate in self.current_predicates:
-                keys = predicate(record_2, target=True)
-                try:
-                    overlap = not keys.isdisjoint(predicate(record_1))
-                except AttributeError:
-                    warn(
-                        f"the predicate {predicate.__name__} is not returning "
-                        "a frozen set, this will soon be required behaviour",
-                        DeprecationWarning,
-                    )
-                    overlap = not frozenset(keys).isdisjoint(predicate(record_1))
-                if overlap:
-                    labels.append(1)
-                    break
-            else:
-                labels.append(0)
-
+    def _predict(self, pairs: TrainingExamples) ->Labels:
+        """Predict whether each pair is covered by the current predicates."""
+        labels = []
+        covered_pairs = set()
+        for predicate in self.current_predicates:
+            covered_pairs.update(self.block_learner.comparison_cover.get(predicate, set()))
+    
+        for pair in pairs:
+            labels.append(1 if pair in covered_pairs else 0)
+    
         return labels
 
     def remove(self, index: int) -> None:
