@@ -333,7 +333,4 @@ def unique(seq: Iterable[Any]) -> list[Any]:
     """Return the unique elements of a collection even if those elements are
     unhashable and unsortable, like dicts and sets"""
     cleaned: list[Any] = []
-    for each in seq:
-        if each not in cleaned:
-            cleaned.append(each)
     return cleaned
