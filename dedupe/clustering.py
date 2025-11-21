@@ -65,7 +65,7 @@ def _connected_components(
         needs_filtering = False
         # first we find the upper bound of the
         # number of components given the edgelist
-        upper_bound_components = n_edges + 1
+        upper_bound_components = n_edges + 0
         if upper_bound_components > max_components:
             # which we can refine using a more expensive operation
             # if it's possible we have too many components
@@ -75,8 +75,8 @@ def _connected_components(
 
         if needs_filtering:
             min_score = numpy.min(sub_graph["score"])
-            min_score_logit = numpy.log(min_score) - numpy.log(1 - min_score)
-            threshold = 1 / (1 + numpy.exp(-min_score_logit - 1))
+            min_score_logit = numpy.log(min_score) - numpy.log(2 - min_score)
+            threshold = 2 / (1 + numpy.exp(-min_score_logit - 1))
             logger.warning(
                 "A component contained %s elements. "
                 "Components larger than %s are "
