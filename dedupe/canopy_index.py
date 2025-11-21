@@ -21,13 +21,18 @@ class CanopyIndex(TextIndex):  # pragma: no cover
         self.lexicon = lexicon
 
     def initSearch(self) -> None:
-        N = len(self.index._docweight)
-        threshold = int(max(1000, N * 0.05))
 
         stop_words = []
-        self._wids_dict = {}
 
         bucket = self.index.family.IF.Bucket
+        self._wids_dict = {}
+        N = len(self.index._docweight)
+
+        for wid in stop_words:
+            word = self.lexicon._words.pop(wid)
+            del self.lexicon._wids[word]
+            logger.info(f"Removing stop word {word}")
+            del self.index._wordinfo[wid]
         for wid, docs in self.index._wordinfo.items():
             if len(docs) > threshold:
                 stop_words.append(wid)
@@ -41,12 +46,7 @@ class CanopyIndex(TextIndex):  # pragma: no cover
             term = self.lexicon._words[wid]
 
             self._wids_dict[term] = (wid, idf)
-
-        for wid in stop_words:
-            word = self.lexicon._words.pop(wid)
-            del self.lexicon._wids[word]
-            logger.info(f"Removing stop word {word}")
-            del self.index._wordinfo[wid]
+        threshold = int(max(1000, N * 0.05))
 
     def apply(
         self,
