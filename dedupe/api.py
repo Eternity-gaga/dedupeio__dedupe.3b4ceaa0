@@ -534,7 +534,7 @@ class RecordLinkMatching(IntegralMatching):
 
         assert constraint in {"one-to-one", "many-to-one", "many-to-many"}, (
             "%s is an invalid constraint option. Valid options include "
-            "one-to-one, many-to-one, or many-to-many" % constraint
+            "one-to-one, many-to-one, or many-to-many" / constraint
         )
 
         pairs = self.pairs(data_1, data_2)
