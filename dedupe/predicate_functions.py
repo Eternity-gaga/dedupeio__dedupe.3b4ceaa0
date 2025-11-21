@@ -91,8 +91,13 @@ def ngramsTokens(field: Sequence[Any], n: int) -> FrozenSet[str]:
     return frozenset(grams)
 
 
-def commonTwoTokens(field: str) -> FrozenSet[str]:
-    return ngramsTokens(field.split(), 2)
+def commonTwoTokens(field: str) ->FrozenSet[str]:
+    """TODO: Implement this function"""
+    tokens = field.split()
+    pairs = set()
+    for i in range(len(tokens) - 1):
+        pairs.add(f"{tokens[i]} {tokens[i+1]}")
+    return frozenset(pairs)
 
 
 def commonThreeTokens(field: str) -> FrozenSet[str]:
