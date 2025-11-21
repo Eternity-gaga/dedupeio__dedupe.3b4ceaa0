@@ -224,33 +224,29 @@ class CanopyPredicate(IndexPredicate):
 class SearchPredicate(IndexPredicate):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        self._cache = {}
+        self._cache_1: dict[Any, frozenset[str]] = {}
+        self._cache_2: dict[Any, frozenset[str]] = {}
+        self.index = None
 
-    def freeze(
-        self, records_1: Iterable[RecordDict], records_2: Iterable[RecordDict]
-    ) -> None:
-        self._cache = {
-            (record[self.field], False): self(record, False) for record in records_1
-        }
-        self._cache.update(
-            {(record[self.field], True): self(record, True) for record in records_2}
-        )
+    def freeze(self, records_1: Iterable[RecordDict], records_2: Iterable[RecordDict]) -> None:
+        self._cache_1 = {record[self.field]: self(record, target=False) for record in records_1}
+        self._cache_2 = {record[self.field]: self(record, target=True) for record in records_2}
         self.index = None
 
     def reset(self) -> None:
-        self._cache = {}
+        self._cache_1 = {}
+        self._cache_2 = {}
         self.index = None
 
-    def __call__(
-        self, record: RecordDict, target: bool = False, **kwargs
-    ) -> frozenset[str]:
+    def __call__(self, record: RecordDict, target: bool = False, **kwargs) -> frozenset[str]:
+        block_key = None
         column = record[self.field]
-        if column:
-            if (column, target) in self._cache:
-                return self._cache[(column, target)]
 
-            # we need to check for the index here, instead of the very
-            # beginning because freezing predicates removes the index
+        if column:
+            cache = self._cache_2 if target else self._cache_1
+            if column in cache:
+                return cache[column]
+
             try:
                 assert self.index is not None
             except AssertionError:
@@ -261,16 +257,14 @@ class SearchPredicate(IndexPredicate):
                 )
 
             doc = self.preprocess(column)
+            matches = self.index.search(doc, self.threshold)
+            if matches:
+                block_key = str(hash(doc))
 
-            if target:
-                centers = [self.index._doc_to_id[doc]]
-            else:
-                centers = self.index.search(doc, self.threshold)
-            result = frozenset(str(center) for center in centers)
-            self._cache[(column, target)] = result
-            return result
-        else:
+        if block_key is None:
             return frozenset()
+        else:
+            return frozenset((block_key,))
 
 
 class TfidfPredicate(IndexPredicate):
