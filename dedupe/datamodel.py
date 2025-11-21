@@ -159,11 +159,6 @@ class DataModel:
 
     def __setstate__(self, d):
         version = d.pop("object_version", None)
-        if version is None and "_variables" in d:
-            d["_len"] = len(d.pop("_variables"))
-            d["primary_variables"] = d.pop("primary_fields")
-        elif version == 1:
-            d["field_variables"] = d.pop("primary_variables")
 
         self.__dict__ = d
 
