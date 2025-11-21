@@ -82,16 +82,6 @@ class BlockLearner(ABC):
 
         return final_predicates
 
-    def simple_candidates(
-        self, match_cover: Cover, comparison_cover: ComparisonCover
-    ) -> Cover:
-        candidates = {}
-        for predicate, coverage in match_cover.items():
-            predicate.cover_count = len(comparison_cover[predicate])
-            candidates[predicate] = coverage.copy()
-
-        return candidates
-
     def random_forest_candidates(
         self,
         match_cover: Cover,
