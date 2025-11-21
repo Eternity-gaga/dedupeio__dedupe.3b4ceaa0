@@ -77,26 +77,20 @@ def randomPairsMatch(
     return zip(i, j)
 
 
-def randomPairsWithReplacement(n_records: int, sample_size: int) -> IndicesIterator:
-    # If the population is very large relative to the sample
-    # size than we'll get very few duplicates by chance
-    warnings.warn("The same record pair may appear more than once in the sample")
-
-    try:
-        random_indices = numpy.random.randint(n_records, size=sample_size * 2)
-    except (OverflowError, ValueError):
-        max_int: int = numpy.iinfo("int").max
-        warnings.warn(
-            "Asked to sample pairs from %d records, will only sample pairs from first %d records"
-            % (n_records, max_int)
-        )
-
-        random_indices = numpy.random.randint(max_int, size=sample_size * 2)
-
-    random_indices = random_indices.reshape((-1, 2))
-    random_indices.sort(axis=1)
-
-    return ((p.item(), q.item()) for p, q in random_indices)
+def randomPairsWithReplacement(n_records: int, sample_size: int
+    ) ->IndicesIterator:
+    """Return random combinations of indices for a square matrix of size n
+    records, sampling with replacement."""
+    if not sample_size:
+        return iter([])
+    
+    # Generate random i values (0 <= i < n_records-1)
+    i = numpy.random.randint(0, n_records-1, size=sample_size)
+    
+    # For each i, generate random j (i+1 <= j < n_records)
+    j = i + 1 + numpy.random.randint(0, n_records - i - 1, size=sample_size)
+    
+    return zip(i, j)
 
 
 def _print(*args) -> None:
