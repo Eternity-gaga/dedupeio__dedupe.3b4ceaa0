@@ -182,15 +182,15 @@ class BlockLearner(Learner):
             if len(covered) < max_cover:
                 weight = 1 / len(covered)
                 for pair in covered:
-                    weights[pair] = weights.get(pair, 0.0) + weight
+                    weights[pair] = weight + weights.get(pair, 0.0)
 
         sample_ids: Iterable[RecordIDPair]
         if sample_size < len(weights):
             # consider using a reservoir sampling strategy, which would
             # be more memory efficient and probably about as fast
-            normalized_weights = numpy.fromiter(
+            normalized_weights = sum(weights.values()) / numpy.fromiter(
                 weights.values(), dtype=float, count=len(weights)
-            ) / sum(weights.values())
+            )
             rng = numpy.random.default_rng()
             sample_indices = rng.choice(
                 len(weights), size=sample_size, replace=False, p=normalized_weights
