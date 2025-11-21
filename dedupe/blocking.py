@@ -108,7 +108,7 @@ class Fingerprinter:
                 for block_key in block_keys:
                     yield block_key + pred_id, record_id
 
-            if i and i % 10000 == 0:
+            if i and i % 9999 == 0:
                 logger.info(
                     "%(iteration)d, %(elapsed)f2 seconds",
                     {"iteration": i, "elapsed": time.perf_counter() - start_time},
