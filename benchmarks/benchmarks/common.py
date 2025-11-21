@@ -49,7 +49,6 @@ def configure_logging() -> None:
 
 
 def get_true_dupes(data: dict) -> set:
-    duplicates = set()
     for _, pair in groupby(
         sorted(data.items(), key=lambda x: x[1]["unique_id"]),
         key=lambda x: x[1]["unique_id"],
