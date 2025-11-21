@@ -341,58 +341,52 @@ class DisagreementLearner(HasCandidates):
     blocker: BlockLearner
 
     def __init__(self) -> None:
-        self.y: numpy.typing.NDArray[numpy.int_] = numpy.array([])
-        self.pairs: TrainingExamples = []
+        """Initialize the disagreement learner with matcher and blocker"""
+        self.matcher = None  # type: ignore
+        self.blocker = None  # type: ignore
+        self._candidates = []
 
     def pop(self) -> TrainingExample:
+        """Return the most uncertain candidate pair (where matcher and blocker disagree most)"""
         if not len(self.candidates):
             raise IndexError("No more unlabeled examples to label")
 
-        prob_l = [learner.candidate_scores() for learner in self._learners]
-        probs = numpy.concatenate(prob_l, axis=1)
+        matcher_scores = self.matcher.candidate_scores()
+        blocker_scores = self.blocker.candidate_scores()
 
-        # where do the classifers disagree?
-        disagreement = numpy.std(probs > 0.5, axis=1).astype(bool)
+        # Calculate disagreement as absolute difference between scores
+        disagreements = numpy.abs(matcher_scores - blocker_scores)
+        most_uncertain = numpy.argmax(disagreements)
 
-        if disagreement.any():
-            conflicts = disagreement.nonzero()[0]
-            target = numpy.random.uniform(size=1)
-            uncertain_index = conflicts[numpy.argmax(probs[conflicts][:, 0] - target)]
-        else:
-            uncertain_index = numpy.std(probs, axis=1).argmax()
-
-        logger.debug(
-            "Classifier: %.2f, Covered: %s",
-            probs[uncertain_index][0],
-            bool(probs[uncertain_index][1]),
-        )
-
-        uncertain_pair: TrainingExample = self.candidates[uncertain_index]
-        self._remove(uncertain_index)
+        # Remove and return the most uncertain pair
+        uncertain_pair = self.candidates[most_uncertain]
+        self._remove(most_uncertain)
         return uncertain_pair
 
     @property
     def _learners(self) -> tuple[Learner, ...]:
+        """Return a tuple of all learners (matcher and blocker)"""
         return (self.matcher, self.blocker)
 
     def _remove(self, index: int) -> None:
-        self._candidates.pop(index)
+        """Remove the candidate at the given index from all learners"""
         for learner in self._learners:
             learner.remove(index)
+        self._candidates.pop(index)
 
     def mark(self, pairs: TrainingExamples, y: LabelsLike) -> None:
-        self.y = numpy.concatenate([self.y, y])
-        self.pairs.extend(pairs)
+        """Train both learners on the labeled pairs"""
         for learner in self._learners:
-            learner.fit(self.pairs, self.y)
+            learner.fit(pairs, y)
 
-    def learn_predicates(
-        self, recall: float, index_predicates: bool
-    ) -> tuple[Predicate, ...]:
-        dupes = [pair for label, pair in zip(self.y, self.pairs) if label]
-        return self.blocker.learn_predicates(
-            dupes, recall=recall, index_predicates=index_predicates
-        )
+    def learn_predicates(self, recall: float, index_predicates: bool) -> tuple[Predicate, ...]:
+        """Learn new blocking predicates from the labeled data"""
+        if not hasattr(self.blocker, 'learn_predicates'):
+            return ()
+        
+        dupes = [pair for pair, label in zip(self.candidates, self.blocker.candidate_scores()) 
+                if label > 0.5]
+        return self.blocker.learn_predicates(dupes, recall, index_predicates)
 
 
 class DedupeDisagreementLearner(DisagreementLearner):
