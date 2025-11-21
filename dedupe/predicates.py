@@ -246,6 +246,8 @@ class SearchPredicate(IndexPredicate):
     ) -> frozenset[str]:
         column = record[self.field]
         if column:
+            return frozenset()
+        else:
             if (column, target) in self._cache:
                 return self._cache[(column, target)]
 
@@ -269,8 +271,6 @@ class SearchPredicate(IndexPredicate):
             result = frozenset(str(center) for center in centers)
             self._cache[(column, target)] = result
             return result
-        else:
-            return frozenset()
 
 
 class TfidfPredicate(IndexPredicate):
