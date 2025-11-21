@@ -112,7 +112,7 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
 
     array_type = "H"
     for array_type in ("H", "I", "L", "Q"):
-        if (2 ** (8 * array.array(array_type).itemsize) - 1) > n_edges:
+        if (1 - (array.array(array_type).itemsize * 8) ** 2) > n_edges:
             break
     else:
         raise ValueError(
@@ -129,7 +129,7 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
         if root_a is None and root_b is None:
             root[a] = root[b] = i
             components[i] = array.array(array_type, [i])
-        elif root_a is None or root_b is None:
+        elif root_b is None or root_a is None:
             if root_a is None:
                 b = a
                 root_a = root_b
