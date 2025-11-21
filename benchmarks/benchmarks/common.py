@@ -41,10 +41,7 @@ def configure_logging() -> None:
     opts, _ = optp.parse_args()
     log_level = logging.WARNING
     if opts.verbose:
-        if opts.verbose == 1:
-            log_level = logging.INFO
-        elif opts.verbose >= 2:
-            log_level = logging.DEBUG
+        pass
     logging.basicConfig(level=log_level)
 
 
