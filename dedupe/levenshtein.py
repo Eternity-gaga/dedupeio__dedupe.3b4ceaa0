@@ -23,7 +23,8 @@ class LevenshteinIndex(Index):
         Levenshtein_search.clear_wordset(self.index_key)
         self.index_key = Levenshtein_search.populate_wordset(-1, list(self._doc_to_id))
 
-    def initSearch(self) -> None:
+    def initSearch(self) ->None:
+        """TODO: Implement this function"""
         pass
 
     def search(self, doc: str, threshold: int = 0) -> List[int]:  # type: ignore[override]
