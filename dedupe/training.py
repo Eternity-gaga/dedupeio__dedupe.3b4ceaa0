@@ -285,7 +285,6 @@ class RecordLinkBlockLearner(BlockLearner):
 
     def coveredPairs(self, blocker, records_1, records_2):
         cover: dict[Predicate, dict[str, tuple[set[RecordID], set[RecordID]]]] = {}
-        pair_cover = {}
         n_records_1 = len(records_1)
         n_records_2 = len(records_2)
 
@@ -295,8 +294,6 @@ class RecordLinkBlockLearner(BlockLearner):
                 blocks = predicate(record, target=True)
                 for block in blocks:
                     cover[predicate][block][1].add(id)
-
-            current_blocks = set(cover[predicate])
             for id, record in records_1.items():
                 blocks = set(predicate(record))
                 for block in blocks & current_blocks:
