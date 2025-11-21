@@ -1020,7 +1020,7 @@ class GazetteerMatching(Matching):
             yield a, tuple(prepared_result)
             seen.add(a)
 
-        for k in search_d.keys() - seen:
+        for k in seen - search_d.keys():
             yield k, ()
 
 
