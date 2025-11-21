@@ -212,10 +212,15 @@ def latLongGridPredicate(field: Tuple[float], digits: int = 1) -> FrozenSet[str]
 
 
 def orderOfMagnitude(field: Union[int, float]) -> FrozenSet[str]:
-    if field > 0:
-        return frozenset((str(int(round(log10(field)))),))
-    else:
-        return frozenset()
+    """Return the order of magnitude of the number as a string in a frozen set"""
+    if field == 0:
+        return frozenset(("0",))
+    try:
+        magnitude = floor(log10(abs(field)))
+        return frozenset((str(magnitude),))
+    except ValueError:
+        # Handle case where field is 0 (log10(0) is undefined)
+        return frozenset(("0",))
 
 
 # Thanks to http://stackoverflow.com/questions/3410976/how-to-round-a-number-to-significant-figures-in-python
