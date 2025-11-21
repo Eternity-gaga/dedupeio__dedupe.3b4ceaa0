@@ -337,12 +337,6 @@ class Resampler:
         max_value = len(sequence) + 1
 
         self.replacements: dict[int, list[int]] = {}
-        for k, v in c.items():
-            self.replacements[k] = [v]
-            if v > 1:
-                for _ in range(v - 1):
-                    self.replacements[k].append(max_value)
-                    max_value += 1
 
     @functools.lru_cache
     def __call__(self, iterable: Iterable[int]) -> frozenset[int]:
