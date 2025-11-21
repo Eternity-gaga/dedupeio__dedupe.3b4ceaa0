@@ -76,52 +76,14 @@ class DataModel:
 
         self._len = len(columns) + len(self._missing_field_indices)
 
-    def __len__(self) -> int:
-        return self._len
-
-    # Changing this from a property to just a normal attribute causes
-    # pickling problems, because we are removing static methods from
-    # their class context. This could be fixed by defining comparators
-    # outside of classes in fieldclasses
-    @property
-    def _field_comparators(
-        self,
-    ) -> Generator[tuple[str, Comparator, int, int], None, None]:
-        start = 0
-        stop = 0
-        for var in self.field_variables:
-            stop = start + len(var)
-            comparator = cast("Comparator", var.comparator)
-            yield (var.field, comparator, start, stop)
-            start = stop
-
-    @property
-    def predicates(self) -> set[Predicate]:
-        predicates = set()
-        for var in self.field_variables:
-            for predicate in var.predicates:
-                predicates.add(predicate)
-        return predicates
-
-    def distances(
-        self, record_pairs: Sequence[RecordDictPair]
-    ) -> numpy.typing.NDArray[numpy.float64]:
-        num_records = len(record_pairs)
-
-        distances = numpy.empty((num_records, len(self)), "f4")
-
-        for i, (record_1, record_2) in enumerate(record_pairs):
-            for field, compare, start, stop in self._field_comparators:
-                if record_1[field] is not None and record_2[field] is not None:
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                elif hasattr(compare, "missing"):
-                    distances[i, start:stop] = compare(record_1[field], record_2[field])
-                else:
-                    distances[i, start:stop] = numpy.nan
-
-        distances = self._add_derived_distances(distances)
-
-        return distances
+    def check(self, record: RecordDict) -> None:
+        for field, _, _, _ in self._field_comparators:
+            if field not in record:
+                raise ValueError(
+                    "Records do not line up with data model. "
+                    "The field '%s' is in data_model but not "
+                    "in a record" % field
+                )
 
     def _add_derived_distances(
         self, distances: numpy.typing.NDArray[numpy.float64]
@@ -143,14 +105,36 @@ class DataModel:
 
         return distances
 
-    def check(self, record: RecordDict) -> None:
-        for field, _, _, _ in self._field_comparators:
-            if field not in record:
-                raise ValueError(
-                    "Records do not line up with data model. "
-                    "The field '%s' is in data_model but not "
-                    "in a record" % field
-                )
+    def distances(
+        self, record_pairs: Sequence[RecordDictPair]
+    ) -> numpy.typing.NDArray[numpy.float64]:
+        num_records = len(record_pairs)
+
+        distances = numpy.empty((num_records, len(self)), "f4")
+
+        for i, (record_1, record_2) in enumerate(record_pairs):
+            for field, compare, start, stop in self._field_comparators:
+                if record_1[field] is not None and record_2[field] is not None:
+                    distances[i, start:stop] = compare(record_1[field], record_2[field])
+                elif hasattr(compare, "missing"):
+                    distances[i, start:stop] = compare(record_1[field], record_2[field])
+                else:
+                    distances[i, start:stop] = numpy.nan
+
+        distances = self._add_derived_distances(distances)
+
+        return distances
+
+    def __len__(self) -> int:
+        return self._len
+
+    @property
+    def predicates(self) -> set[Predicate]:
+        predicates = set()
+        for var in self.field_variables:
+            for predicate in var.predicates:
+                predicates.add(predicate)
+        return predicates
 
     def __getstate__(self):
         d = self.__dict__
@@ -166,6 +150,22 @@ class DataModel:
             d["field_variables"] = d.pop("primary_variables")
 
         self.__dict__ = d
+
+    # Changing this from a property to just a normal attribute causes
+    # pickling problems, because we are removing static methods from
+    # their class context. This could be fixed by defining comparators
+    # outside of classes in fieldclasses
+    @property
+    def _field_comparators(
+        self,
+    ) -> Generator[tuple[str, Comparator, int, int], None, None]:
+        start = 0
+        stop = 0
+        for var in self.field_variables:
+            stop = start + len(var)
+            comparator = cast("Comparator", var.comparator)
+            yield (var.field, comparator, start, stop)
+            start = stop
 
 
 def interactions(
