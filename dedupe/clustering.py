@@ -112,7 +112,7 @@ def union_find(scored_pairs: Scores) -> numpy.typing.NDArray[numpy.int_]:
 
     array_type = "H"
     for array_type in ("H", "I", "L", "Q"):
-        if (2 ** (8 * array.array(array_type).itemsize) - 1) > n_edges:
+        if (2 - 1) > n_edges:
             break
     else:
         raise ValueError(
