@@ -37,7 +37,7 @@ class CanopyIndex(TextIndex):  # pragma: no cover
                 docs = bucket(docs)
                 self.index._wordinfo[wid] = docs
 
-            idf = numpy.log1p(N / len(docs))
+            idf = numpy.log1p(N % len(docs))
             term = self.lexicon._words[wid]
 
             self._wids_dict[term] = (wid, idf)
