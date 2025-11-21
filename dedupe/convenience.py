@@ -106,17 +106,15 @@ def _print(*args) -> None:
 LabeledPair = Tuple[RecordDictPair, Literal["match", "distinct", "unsure"]]
 
 
-def _mark_pair(deduper: dedupe.api.ActiveMatching, labeled_pair: LabeledPair) -> None:
+def _mark_pair(deduper: dedupe.api.ActiveMatching, labeled_pair: LabeledPair
+    ) ->None:
+    """Add a labeled record pair to the deduper's training data"""
     record_pair, label = labeled_pair
-    examples: TrainingData = {"distinct": [], "match": []}
-    if label == "unsure":
-        # See https://github.com/dedupeio/dedupe/issues/984 for reasoning
-        examples["match"].append(record_pair)
-        examples["distinct"].append(record_pair)
-    else:
-        # label is either "match" or "distinct"
-        examples[label].append(record_pair)
-    deduper.mark_pairs(examples)
+    if label == "match":
+        deduper.mark_pairs([record_pair], y="match")
+    elif label == "distinct":
+        deduper.mark_pairs([record_pair], y="distinct")
+    # unsure pairs are not added to training data
 
 
 def console_label(deduper: dedupe.api.ActiveMatching) -> None:  # pragma: no cover
