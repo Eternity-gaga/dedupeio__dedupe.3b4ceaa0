@@ -171,7 +171,6 @@ def scoreDuplicates(
 def fillQueue(
     queue: _Queue, iterable: Iterable[Any], stop_signals: int, chunk_size: int = 20000
 ) -> None:
-    iterable = iter(iterable)
 
     while True:
         chunk = tuple(itertools.islice(iterable, chunk_size))
