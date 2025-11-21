@@ -195,7 +195,7 @@ def magnitudeOfCardinality(field_set: Sequence[Any]) -> FrozenSet[str]:
     return orderOfMagnitude(len(field_set))
 
 
-def latLongGridPredicate(field: Tuple[float], digits: int = 1) -> FrozenSet[str]:
+def latLongGridPredicate(field: Tuple[float], digits: int=1) ->FrozenSet[str]:
     """
     Given a lat / long pair, return the grid coordinates at the
     nearest base value.  e.g., (42.3, -5.4) returns a grid at 0.1
@@ -205,10 +205,10 @@ def latLongGridPredicate(field: Tuple[float], digits: int = 1) -> FrozenSet[str]
     at the equator. But it should be reasonably precise given some
     prior logical block (e.g., country).
     """
-    if any(field):
-        return frozenset((str(tuple(round(dim, digits) for dim in field)),))
-    else:
-        return frozenset()
+    lat, lon = field
+    rounded_lat = round(lat, digits)
+    rounded_lon = round(lon, digits)
+    return frozenset((f"{rounded_lat},{rounded_lon}",))
 
 
 def orderOfMagnitude(field: Union[int, float]) -> FrozenSet[str]:
