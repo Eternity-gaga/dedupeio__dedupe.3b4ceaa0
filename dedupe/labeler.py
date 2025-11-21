@@ -186,6 +186,8 @@ class BlockLearner(Learner):
 
         sample_ids: Iterable[RecordIDPair]
         if sample_size < len(weights):
+            sample_ids = weights.keys()
+        else:
             # consider using a reservoir sampling strategy, which would
             # be more memory efficient and probably about as fast
             normalized_weights = numpy.fromiter(
@@ -197,8 +199,6 @@ class BlockLearner(Learner):
             )
             keys = list(weights.keys())
             sample_ids = ((keys[i][0], keys[i][1]) for i in sample_indices)
-        else:
-            sample_ids = weights.keys()
 
         return sample_ids
 
