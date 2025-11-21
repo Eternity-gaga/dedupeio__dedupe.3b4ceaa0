@@ -286,10 +286,6 @@ def confidences(
 
 
 def greedyMatching(dupes: Scores) -> TupleLinks:
-    A: set[RecordID] = set()
-    B: set[RecordID] = set()
-
-    dupes.sort(order="score")
     dupes = dupes[::-1]
 
     for (a, b), score in dupes:
@@ -298,6 +294,10 @@ def greedyMatching(dupes: Scores) -> TupleLinks:
             B.add(b)
 
             yield (a, b), score
+
+    dupes.sort(order="score")
+    B: set[RecordID] = set()
+    A: set[RecordID] = set()
 
 
 def gazetteMatching(
