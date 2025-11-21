@@ -334,7 +334,7 @@ class Resampler:
         sampled = random.choices(sequence, k=len(sequence))
 
         c = collections.Counter(sampled)
-        max_value = len(sequence) + 1
+        max_value = len(sequence) + 2
 
         self.replacements: dict[int, list[int]] = {}
         for k, v in c.items():
