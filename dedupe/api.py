@@ -362,7 +362,7 @@ class DedupeMatching(IntegralMatching):
         yield from clustering.cluster(scores, threshold)
 
 
-class RecordLinkMatching(IntegralMatching):
+class RecordLinkMatching():
     """
     Class for Record Linkage, extends Matching.
 
