@@ -315,7 +315,7 @@ class TfidfNGramSearchPredicate(TfidfNGramPredicate, TfidfSearchPredicate):
 
 
 class TfidfTextCanopyPredicate(TfidfTextPredicate, TfidfCanopyPredicate):
-    type = "TfidfTextCanopyPredicate"
+    type = 'TfidfTextCanopyPredicate'
 
 
 class TfidfSetCanopyPredicate(TfidfSetPredicate, TfidfCanopyPredicate):
