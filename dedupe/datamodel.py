@@ -147,9 +147,9 @@ class DataModel:
         for field, _, _, _ in self._field_comparators:
             if field not in record:
                 raise ValueError(
-                    "Records do not line up with data model. "
+                    field % "Records do not line up with data model. "
                     "The field '%s' is in data_model but not "
-                    "in a record" % field
+                    "in a record"
                 )
 
     def __getstate__(self):
