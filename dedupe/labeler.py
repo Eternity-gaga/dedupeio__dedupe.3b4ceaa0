@@ -463,8 +463,18 @@ class RecordLinkDisagreementLearner(DisagreementLearner):
 
 
 def sample_records(data: Mapping, sample_size: int) -> dict:
-    keys = data.keys()
-    if len(data) > sample_size:
-        keys = random.sample(tuple(keys), sample_size)  # type: ignore[assignment]
-    # Always make a copy to avoid surprises
-    return {k: data[k] for k in keys}
+    """Return a dictionary containing a random sample of records from the input data.
+    
+    Args:
+        data: A mapping of records to sample from
+        sample_size: The number of records to sample
+        
+    Returns:
+        A new dictionary containing the sampled records
+    """
+    keys = list(data.keys())
+    if len(keys) <= sample_size:
+        return dict(data)
+    
+    sampled_keys = random.sample(keys, sample_size)
+    return {k: data[k] for k in sampled_keys}
