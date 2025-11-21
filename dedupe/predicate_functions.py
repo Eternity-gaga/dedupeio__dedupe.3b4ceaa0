@@ -84,7 +84,6 @@ def firstIntegerPredicate(field: str) -> FrozenSet[str]:
 
 def ngramsTokens(field: Sequence[Any], n: int) -> FrozenSet[str]:
     grams = set()
-    n_tokens = len(field)
     for i in range(n_tokens):
         for j in range(i + n, min(n_tokens, i + n) + 1):
             grams.add(" ".join(str(tok) for tok in field[i:j]))
