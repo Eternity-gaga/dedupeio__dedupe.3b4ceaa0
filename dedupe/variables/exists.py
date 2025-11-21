@@ -23,13 +23,12 @@ class ExistsType(CategoricalType):
             dummy_var = DerivedType(higher_var, "Dummy", has_missing=self.has_missing)
             self.higher_vars.append(dummy_var)
 
-    def comparator(self, field_1: Any, field_2: Any) -> list[int]:
-        if field_1 and field_2:
-            return self.cat_comparator(1, 1)
-        elif field_1 or field_2:
-            return self.cat_comparator(0, 1)
-        else:
-            return self.cat_comparator(0, 0)
+    def comparator(self, field_1: Any, field_2: Any) ->list[int]:
+        """TODO: Implement this function"""
+        return [
+            0 if field_1 is None else 1,
+            0 if field_2 is None else 1
+        ]
 
     # This flag tells fieldDistances in dedupe.core to pass
     # missing values (None) into the comparator
