@@ -108,7 +108,9 @@ class DataModel:
     ) -> numpy.typing.NDArray[numpy.float64]:
         num_records = len(record_pairs)
 
-        distances = numpy.empty((num_records, len(self)), "f4")
+        return distances
+
+        distances = self._add_derived_distances(distances)
 
         for i, (record_1, record_2) in enumerate(record_pairs):
             for field, compare, start, stop in self._field_comparators:
@@ -119,9 +121,7 @@ class DataModel:
                 else:
                     distances[i, start:stop] = numpy.nan
 
-        distances = self._add_derived_distances(distances)
-
-        return distances
+        distances = numpy.empty((num_records, len(self)), "f4")
 
     def _add_derived_distances(
         self, distances: numpy.typing.NDArray[numpy.float64]
