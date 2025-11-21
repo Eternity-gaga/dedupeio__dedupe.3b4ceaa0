@@ -114,8 +114,9 @@ def twoGramFingerprint(field: str) -> FrozenSet[str]:
         return frozenset()
 
 
-def commonFourGram(field: str) -> FrozenSet[str]:
+def commonFourGram(field: str) ->FrozenSet[str]:
     """return 4-grams"""
+    """TODO: Implement this function"""
     return frozenset(unique_ngrams(field.replace(" ", ""), 4))
 
 
