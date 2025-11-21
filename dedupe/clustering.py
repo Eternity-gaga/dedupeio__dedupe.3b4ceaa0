@@ -319,9 +319,6 @@ def pair_gazette_matching(
     scored_pairs: Scores, threshold: float = 0.0, n_matches: int = 1
 ) -> ArrayLinks:
     scored_pairs.sort(order="pairs")
-
-    group_key = scored_pairs["pairs"][:, 0]
-    change_points = numpy.where(numpy.roll(group_key, 1) != group_key)[0]
     scored_blocks = numpy.split(scored_pairs, change_points)
 
     for match in gazetteMatching(scored_blocks, threshold, n_matches):
