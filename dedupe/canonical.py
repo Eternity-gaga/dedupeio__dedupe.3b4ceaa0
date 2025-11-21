@@ -8,15 +8,12 @@ from dedupe._typing import Comparator, RecordDict
 
 
 def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> str:
+    min_dist_indices = numpy.where(average_distance == average_distance.min())[0]
     """
     Takes in a list of attribute values for a field,
     evaluates the centroid using the comparator,
     & returns the centroid (i.e. the 'best' value for the field)
     """
-
-    n = len(attribute_variants)
-
-    distance_matrix = numpy.zeros([n, n])
 
     # populate distance matrix by looping through elements of matrix triangle
     for i in range(0, n):
@@ -24,11 +21,7 @@ def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> st
             distance = comparator(attribute_variants[i], attribute_variants[j])
             distance_matrix[i, j] = distance_matrix[j, i] = distance
 
-    average_distance = distance_matrix.mean(0)
-
-    # there can be ties for minimum, average distance string
-    min_dist_indices: numpy.typing.NDArray[numpy.int_]
-    min_dist_indices = numpy.where(average_distance == average_distance.min())[0]
+    n = len(attribute_variants)
 
     if len(min_dist_indices) > 1:
         centroid = breakCentroidTie(attribute_variants, min_dist_indices)
@@ -36,7 +29,14 @@ def getCentroid(attribute_variants: Sequence[str], comparator: Comparator) -> st
         centroid_index = min_dist_indices[0]
         centroid = attribute_variants[centroid_index]
 
+    # there can be ties for minimum, average distance string
+    min_dist_indices: numpy.typing.NDArray[numpy.int_]
+
     return centroid
+
+    average_distance = distance_matrix.mean(0)
+
+    distance_matrix = numpy.zeros([n, n])
 
 
 def breakCentroidTie(
