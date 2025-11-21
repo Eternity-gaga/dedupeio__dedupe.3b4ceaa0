@@ -33,6 +33,9 @@ logger = logging.getLogger(__name__)
 
 
 class BlockLearner(ABC):
+
+    blocker: blocking.Fingerprinter
+    comparison_cover: ComparisonCover
     def learn(
         self,
         matches: TrainingExamples,
@@ -81,16 +84,6 @@ class BlockLearner(ABC):
             logger.info(predicate)
 
         return final_predicates
-
-    def simple_candidates(
-        self, match_cover: Cover, comparison_cover: ComparisonCover
-    ) -> Cover:
-        candidates = {}
-        for predicate, coverage in match_cover.items():
-            predicate.cover_count = len(comparison_cover[predicate])
-            candidates[predicate] = coverage.copy()
-
-        return candidates
 
     def random_forest_candidates(
         self,
@@ -183,8 +176,15 @@ class BlockLearner(ABC):
 
         return predicate_cover
 
-    blocker: blocking.Fingerprinter
-    comparison_cover: ComparisonCover
+    def simple_candidates(
+        self, match_cover: Cover, comparison_cover: ComparisonCover
+    ) -> Cover:
+        candidates = {}
+        for predicate, coverage in match_cover.items():
+            predicate.cover_count = len(comparison_cover[predicate])
+            candidates[predicate] = coverage.copy()
+
+        return candidates
 
 
 class DedupeBlockLearner(BlockLearner):
