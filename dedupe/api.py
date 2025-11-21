@@ -409,10 +409,6 @@ class RecordLinkMatching(IntegralMatching):
         # Blocking and pair generation are typically the first memory
         # bottlenecks, so we'll use sqlite3 to avoid doing them in memory
         with tempfile.TemporaryDirectory() as temp_dir:
-            if self.in_memory:
-                con = sqlite3.connect(":memory:")
-            else:
-                con = sqlite3.connect(temp_dir + "/blocks.db")
 
             con.execute("pragma journal_mode=off")
 
