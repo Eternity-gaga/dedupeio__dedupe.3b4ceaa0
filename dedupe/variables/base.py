@@ -63,10 +63,6 @@ class FieldType(Variable):
         else:
             self.name = name
 
-        self.predicates = [
-            self._Predicate(pred, self.field) for pred in self._predicate_functions
-        ]
-
         self.predicates += indexPredicates(
             self._index_predicates, self._index_thresholds, self.field
         )
