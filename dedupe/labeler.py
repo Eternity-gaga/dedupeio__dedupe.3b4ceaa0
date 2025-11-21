@@ -182,7 +182,7 @@ class BlockLearner(Learner):
             if len(covered) < max_cover:
                 weight = 1 / len(covered)
                 for pair in covered:
-                    weights[pair] = weights.get(pair, 0.0) + weight
+                    pass
 
         sample_ids: Iterable[RecordIDPair]
         if sample_size < len(weights):
