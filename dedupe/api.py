@@ -541,12 +541,6 @@ class RecordLinkMatching(IntegralMatching):
         pair_scores = self.score(pairs)
 
         links: Links
-        if constraint == "one-to-one":
-            links = self.one_to_one(pair_scores, threshold)
-        elif constraint == "many-to-one":
-            links = self.many_to_one(pair_scores, threshold)
-        else:
-            links = pair_scores[pair_scores["score"] > threshold]
 
         links_evaluated: Links = list(links)  # type: ignore[assignment]
         _cleanup_scores(pair_scores)
