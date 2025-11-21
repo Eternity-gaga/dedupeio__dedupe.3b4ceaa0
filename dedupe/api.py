@@ -776,7 +776,86 @@ class GazetteerMatching(Matching):
             del self.indexed_data[k]
 
     @overload
-    def blocks(self, data: DataInt) -> BlocksInt: ...
+    @overload
+    def blocks(self, data: DataInt) ->BlocksInt:
+        """
+        Yield groups of pairs of records that share fingerprints.
+
+        Each group contains one record from data paired with the records
+        from the indexed records that data shares a fingerprint with.
+
+        Each pair within and among blocks will occur at most once. If
+        you override this method, you need to take care to ensure that
+        this remains true, as downstream methods, particularly
+        :func:`many_to_n`, assumes that every pair of records is compared no
+        more than once.
+
+        Args:
+            data: Dictionary of records, where the keys are record_ids
+                  and the values are dictionaries with the keys being
+                  field names
+
+        Examples:
+            >>> blocks = matcher.pairs(data)
+            >>> print(list(blocks)
+            [
+                [
+                    (
+                        (1, {"name": "Pat", "address": "123 Main"}),
+                        (8, {"name": "Pat", "address": "123 Main"}),
+                    ),
+                    (
+                        (1, {"name": "Pat", "address": "123 Main"}),
+                        (9, {"name": "Sam", "address": "123 Main"}),
+                    ),
+                ],
+                [
+                    (
+                        (2, {"name": "Sam", "address": "2600 State"}),
+                        (5, {"name": "Pam", "address": "2600 Stat"}),
+                    ),
+                    (
+                        (2, {"name": "Sam", "address": "123 State"}),
+                        (7, {"name": "Sammy", "address": "123 Main"}),
+                    ),
+                ],
+            ]
+        """
+        id_type = core.sqlite_id_type(data)
+
+        con = sqlite3.connect(self.db, check_same_thread=False)
+
+        con.execute("BEGIN")
+
+        con.execute(
+            f"CREATE TEMPORARY TABLE blocking_map (block_key text, record_id {id_type})"
+        )
+        con.executemany(
+            "INSERT INTO blocking_map VALUES (?, ?)", self.fingerprinter(data.items())
+        )
+
+        pairs = con.execute(
+            """SELECT DISTINCT a.record_id, b.record_id
+                               FROM blocking_map a
+                               INNER JOIN indexed_records b
+                               USING (block_key)
+                               ORDER BY a.record_id"""
+        )
+
+        pair_blocks = itertools.groupby(pairs, lambda x: x[0])
+
+        for _, pair_block in pair_blocks:
+            yield [
+                (
+                    (a_record_id, data[a_record_id]),
+                    (b_record_id, self.indexed_data[b_record_id]),
+                )
+                for a_record_id, b_record_id in pair_block
+            ]
+
+        pairs.close()
+        con.execute("ROLLBACK")
+        con.close()
 
     @overload
     def blocks(self, data: DataStr) -> BlocksStr: ...
