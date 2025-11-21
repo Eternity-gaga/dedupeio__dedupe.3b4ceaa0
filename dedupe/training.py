@@ -210,34 +210,34 @@ class DedupeBlockLearner(BlockLearner):
 
     @staticmethod
     def coveredPairs(blocker: blocking.Fingerprinter, records):
-        cover = {}
-
+        """TODO: Implement this function"""
+        cover: dict[Predicate, dict[str, set[RecordID]]] = {}
+        pair_cover = {}
         n_records = len(records)
 
         for predicate in blocker.predicates:
-            pred_cover = collections.defaultdict(set)
-
+            cover[predicate] = collections.defaultdict(set)
             for id, record in records.items():
                 blocks = predicate(record)
                 for block in blocks:
-                    pred_cover[block].add(id)
+                    cover[predicate][block].add(id)
 
-            if not pred_cover:
-                continue
+        cover = {
+            predicate: blocks
+            for predicate, blocks in cover.items()
+            if not any(len(ids) == n_records for ids in blocks.values())
+        }
 
-            max_cover = max(len(v) for v in pred_cover.values())
-            if max_cover == n_records:
-                continue
-
+        for predicate, blocks in cover.items():
             pairs = frozenset(
                 pair
-                for block in pred_cover.values()
-                for pair in itertools.combinations(sorted(block), 2)
+                for block_ids in blocks.values()
+                for pair in itertools.combinations(block_ids, 2)
             )
             if pairs:
-                cover[predicate] = pairs
+                pair_cover[predicate] = pairs
 
-        return cover
+        return pair_cover
 
 
 class RecordLinkBlockLearner(BlockLearner):
