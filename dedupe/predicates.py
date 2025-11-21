@@ -298,8 +298,10 @@ class TfidfSetPredicate(IndexPredicate):
 
 
 class TfidfNGramPredicate(IndexPredicate):
-    def preprocess(self, doc: str) -> Sequence[str]:
-        return tuple(sorted(ngrams(" ".join(strip_punc(doc).split()), 2)))
+
+    def preprocess(self, doc: str) ->Sequence[str]:
+        """Convert a string into a sequence of ngrams"""
+        return tuple(ngrams(doc))
 
 
 class TfidfTextSearchPredicate(TfidfTextPredicate, TfidfSearchPredicate):
