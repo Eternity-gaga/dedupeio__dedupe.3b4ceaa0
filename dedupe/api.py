@@ -661,90 +661,149 @@ class RecordLinkMatching(IntegralMatching):
 
 
 class GazetteerMatching(Matching):
-    def __init__(
-        self, num_cores: int | None, in_memory: bool = False, **kwargs
-    ) -> None:
-        super().__init__(num_cores, in_memory, **kwargs)
-
-        self.db: PathLike
-        if self.in_memory:
-            self.db = ":memory:"
-        else:
-            self.temp_dir = tempfile.TemporaryDirectory()
-            self.db = self.temp_dir.name + "/blocks.db"
-
-        self.indexed_data: (
-            MutableMapping[int, RecordDict] | MutableMapping[str, RecordDict]
-        )
-        self.indexed_data = {}  # type: ignore[assignment]
-
-    def _close(self) -> None:
-        if not self.in_memory:
-            self.temp_dir.cleanup()
-
-    def __del__(self) -> None:
-        self._close()
 
     @overload
-    def index(self, data: DataInt) -> None: ...
+    def _format_search_results(
+        self, search_d: DataInt, results: ArrayLinks
+    ) -> LookupResultsInt: ...
 
-    @overload
-    def index(self, data: DataStr) -> None: ...
-
-    def index(self, data):  # pragma: no cover
+    def search(
+        self,
+        data,
+        threshold=0.0,
+        n_matches=1,
+        generator=False,
+    ):  # pragma: no cover
         """
-        Add records to the index of records to match against. If a record in
-        `canonical_data` has the same key as a previously indexed record, the
-        old record will be replaced.
+        Identifies pairs of records that could refer to the same entity,
+        returns tuples containing tuples of possible matches, with a
+        confidence score for each match. The record_ids within each
+        tuple should refer to potential matches from a messy data
+        record to canonical records. The confidence score is the
+        estimated probability that the records refer to the same
+        entity.
 
         Args:
-            data: a dictionary of records where the keys
-                  are record_ids and the values are
-                  dictionaries with the keys being
-                  field_names
+            data: a dictionary of records from a messy
+                  dataset, where the keys are record_ids and
+                  the values are dictionaries with the keys
+                  being field names.
+
+            threshold: a number between 0 and 1. We will consider
+                       records as potential duplicates if the predicted
+                       probability of being a duplicate is
+                       above the threshold.
+
+                       Lowering the number will increase
+                       recall, raising it will increase
+                       precision
+            n_matches: the maximum number of possible matches from
+                       canonical_data to return for each record in
+                       data. If set to `None` all possible
+                       matches above the threshold will be
+                       returned.
+            generator: when `True`, match will generate a sequence of
+                       possible matches, instead of a list.
+
+        Examples:
+            >>> matches = gazetteer.search(data, threshold=0.5, n_matches=2)
+            >>> print(matches)
+            [
+                (((1, 6), 0.72), ((1, 8), 0.6)),
+                (((2, 7), 0.72),),
+                (((3, 6), 0.72), ((3, 8), 0.65)),
+                (((4, 6), 0.96), ((4, 5), 0.63)),
+            ]
+        """
+        blocks = self.blocks(data)
+        pair_scores = self.score(blocks)
+        search_results = self.many_to_n(pair_scores, threshold, n_matches)
+
+        results = self._format_search_results(data, search_results)
+
+        if generator:
+            return results
+        else:
+            return list(results)
+
+    def score(self, blocks: Blocks) -> Generator[Scores, None, None]:
+        """
+        Scores groups of pairs of records. Yields structured numpy arrays
+        representing pairs of records in the group and the associated
+        probability that the pair is a match.
+
+        Args:
+            blocks: Iterator of blocks of records
         """
 
-        self.fingerprinter.index_all(data)
-
-        id_type = core.sqlite_id_type(data)
-
-        con = sqlite3.connect(self.db)
-
-        # Set journal mode to WAL.
-        con.execute("pragma journal_mode=wal")
-
-        con.execute(
-            f"""CREATE TABLE IF NOT EXISTS indexed_records
-                       (block_key text,
-                        record_id {id_type},
-                        UNIQUE(block_key, record_id))"""
+        matches = core.scoreGazette(
+            blocks, self.data_model.distances, self.classifier, self.num_cores
         )
 
-        con.executemany(
-            "REPLACE INTO indexed_records VALUES (?, ?)",
-            self.fingerprinter(data.items(), target=True),
-        )
+        return matches
 
-        con.execute(
-            """CREATE UNIQUE INDEX IF NOT EXISTS
-                       indexed_records_block_key_idx
-                       ON indexed_records
-                       (block_key, record_id)"""
-        )
-        con.execute("""ANALYZE""")
+    def many_to_n(
+        self,
+        score_blocks: Iterable[Scores],
+        threshold: float = 0.0,
+        n_matches: int = 1,
+    ) -> ArrayLinks:
+        """
+        For each group of scored pairs, yield the highest scoring N pairs
 
-        con.commit()
-        con.close()
+        Args:
+            score_blocks: Iterator of numpy `structured arrays <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_,
+                          each with a dtype of `[('pairs', id_type, 2),
+                          ('score', 'f4')]` where dtype is either a str
+                          or int, and score is a number between 0 and
+                          1. The 'pairs' column contains pairs of ids of
+                          the records compared and the 'score' column
+                          should contains the similarity score for that
+                          pair of records.
 
-        self.indexed_data.update(data)
+            threshold: Number between 0 and 1. We
+                       will consider records as potential
+                       duplicates if the predicted probability of
+                       being a duplicate is above the threshold.
+
+                       Lowering the number will increase recall, raising it
+                       will increase precision
+
+            n_matches: How many top scoring pairs to select per group
+        """
+
+        yield from clustering.gazetteMatching(score_blocks, threshold, n_matches)
 
     @overload
     def unindex(self, data: DataInt) -> None:  # pragma: no cover
         ...
 
+    def _format_search_results(self, search_d, results):
+        seen: set[RecordID] = set()
+
+        for result in results:
+            a: RecordID | None = None
+            b: RecordID
+            score: float
+            prepared_result: list[tuple[RecordID, float]] = []
+            for (a, b), score in result:
+                prepared_result.append((b, score))
+
+            assert a is not None
+
+            yield a, tuple(prepared_result)
+            seen.add(a)
+
+        for k in search_d.keys() - seen:
+            yield k, ()
+
     @overload
-    def unindex(self, data: DataStr) -> None:  # pragma: no cover
-        ...
+    def index(self, data: DataInt) -> None: ...
+
+    @overload
+    def _format_search_results(
+        self, search_d: DataStr, results: ArrayLinks
+    ) -> LookupResultsStr: ...
 
     def unindex(self, data):  # pragma: no cover
         """
@@ -776,7 +835,18 @@ class GazetteerMatching(Matching):
             del self.indexed_data[k]
 
     @overload
-    def blocks(self, data: DataInt) -> BlocksInt: ...
+    def search(
+        self,
+        data: DataStr,
+        threshold: float = 0.0,
+        n_matches: int = 1,
+        generator: bool = False,
+    ) -> LookupResultsStr:  # pragma: no cover
+        ...
+
+    def _close(self) -> None:
+        if not self.in_memory:
+            self.temp_dir.cleanup()
 
     @overload
     def blocks(self, data: DataStr) -> BlocksStr: ...
@@ -867,54 +937,6 @@ class GazetteerMatching(Matching):
         con.execute("ROLLBACK")
         con.close()
 
-    def score(self, blocks: Blocks) -> Generator[Scores, None, None]:
-        """
-        Scores groups of pairs of records. Yields structured numpy arrays
-        representing pairs of records in the group and the associated
-        probability that the pair is a match.
-
-        Args:
-            blocks: Iterator of blocks of records
-        """
-
-        matches = core.scoreGazette(
-            blocks, self.data_model.distances, self.classifier, self.num_cores
-        )
-
-        return matches
-
-    def many_to_n(
-        self,
-        score_blocks: Iterable[Scores],
-        threshold: float = 0.0,
-        n_matches: int = 1,
-    ) -> ArrayLinks:
-        """
-        For each group of scored pairs, yield the highest scoring N pairs
-
-        Args:
-            score_blocks: Iterator of numpy `structured arrays <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_,
-                          each with a dtype of `[('pairs', id_type, 2),
-                          ('score', 'f4')]` where dtype is either a str
-                          or int, and score is a number between 0 and
-                          1. The 'pairs' column contains pairs of ids of
-                          the records compared and the 'score' column
-                          should contains the similarity score for that
-                          pair of records.
-
-            threshold: Number between 0 and 1. We
-                       will consider records as potential
-                       duplicates if the predicted probability of
-                       being a duplicate is above the threshold.
-
-                       Lowering the number will increase recall, raising it
-                       will increase precision
-
-            n_matches: How many top scoring pairs to select per group
-        """
-
-        yield from clustering.gazetteMatching(score_blocks, threshold, n_matches)
-
     @overload
     def search(
         self,
@@ -926,102 +948,80 @@ class GazetteerMatching(Matching):
         ...
 
     @overload
-    def search(
-        self,
-        data: DataStr,
-        threshold: float = 0.0,
-        n_matches: int = 1,
-        generator: bool = False,
-    ) -> LookupResultsStr:  # pragma: no cover
+    def unindex(self, data: DataStr) -> None:  # pragma: no cover
         ...
+    def __init__(
+        self, num_cores: int | None, in_memory: bool = False, **kwargs
+    ) -> None:
+        super().__init__(num_cores, in_memory, **kwargs)
 
-    def search(
-        self,
-        data,
-        threshold=0.0,
-        n_matches=1,
-        generator=False,
-    ):  # pragma: no cover
+        self.db: PathLike
+        if self.in_memory:
+            self.db = ":memory:"
+        else:
+            self.temp_dir = tempfile.TemporaryDirectory()
+            self.db = self.temp_dir.name + "/blocks.db"
+
+        self.indexed_data: (
+            MutableMapping[int, RecordDict] | MutableMapping[str, RecordDict]
+        )
+        self.indexed_data = {}  # type: ignore[assignment]
+
+    @overload
+    def blocks(self, data: DataInt) -> BlocksInt: ...
+
+    @overload
+    def index(self, data: DataStr) -> None: ...
+
+    def __del__(self) -> None:
+        self._close()
+
+    def index(self, data):  # pragma: no cover
         """
-        Identifies pairs of records that could refer to the same entity,
-        returns tuples containing tuples of possible matches, with a
-        confidence score for each match. The record_ids within each
-        tuple should refer to potential matches from a messy data
-        record to canonical records. The confidence score is the
-        estimated probability that the records refer to the same
-        entity.
+        Add records to the index of records to match against. If a record in
+        `canonical_data` has the same key as a previously indexed record, the
+        old record will be replaced.
 
         Args:
-            data: a dictionary of records from a messy
-                  dataset, where the keys are record_ids and
-                  the values are dictionaries with the keys
-                  being field names.
-
-            threshold: a number between 0 and 1. We will consider
-                       records as potential duplicates if the predicted
-                       probability of being a duplicate is
-                       above the threshold.
-
-                       Lowering the number will increase
-                       recall, raising it will increase
-                       precision
-            n_matches: the maximum number of possible matches from
-                       canonical_data to return for each record in
-                       data. If set to `None` all possible
-                       matches above the threshold will be
-                       returned.
-            generator: when `True`, match will generate a sequence of
-                       possible matches, instead of a list.
-
-        Examples:
-            >>> matches = gazetteer.search(data, threshold=0.5, n_matches=2)
-            >>> print(matches)
-            [
-                (((1, 6), 0.72), ((1, 8), 0.6)),
-                (((2, 7), 0.72),),
-                (((3, 6), 0.72), ((3, 8), 0.65)),
-                (((4, 6), 0.96), ((4, 5), 0.63)),
-            ]
+            data: a dictionary of records where the keys
+                  are record_ids and the values are
+                  dictionaries with the keys being
+                  field_names
         """
-        blocks = self.blocks(data)
-        pair_scores = self.score(blocks)
-        search_results = self.many_to_n(pair_scores, threshold, n_matches)
 
-        results = self._format_search_results(data, search_results)
+        self.fingerprinter.index_all(data)
 
-        if generator:
-            return results
-        else:
-            return list(results)
+        id_type = core.sqlite_id_type(data)
 
-    @overload
-    def _format_search_results(
-        self, search_d: DataInt, results: ArrayLinks
-    ) -> LookupResultsInt: ...
+        con = sqlite3.connect(self.db)
 
-    @overload
-    def _format_search_results(
-        self, search_d: DataStr, results: ArrayLinks
-    ) -> LookupResultsStr: ...
+        # Set journal mode to WAL.
+        con.execute("pragma journal_mode=wal")
 
-    def _format_search_results(self, search_d, results):
-        seen: set[RecordID] = set()
+        con.execute(
+            f"""CREATE TABLE IF NOT EXISTS indexed_records
+                       (block_key text,
+                        record_id {id_type},
+                        UNIQUE(block_key, record_id))"""
+        )
 
-        for result in results:
-            a: RecordID | None = None
-            b: RecordID
-            score: float
-            prepared_result: list[tuple[RecordID, float]] = []
-            for (a, b), score in result:
-                prepared_result.append((b, score))
+        con.executemany(
+            "REPLACE INTO indexed_records VALUES (?, ?)",
+            self.fingerprinter(data.items(), target=True),
+        )
 
-            assert a is not None
+        con.execute(
+            """CREATE UNIQUE INDEX IF NOT EXISTS
+                       indexed_records_block_key_idx
+                       ON indexed_records
+                       (block_key, record_id)"""
+        )
+        con.execute("""ANALYZE""")
 
-            yield a, tuple(prepared_result)
-            seen.add(a)
+        con.commit()
+        con.close()
 
-        for k in search_d.keys() - seen:
-            yield k, ()
+        self.indexed_data.update(data)
 
 
 class StaticMatching(Matching):
