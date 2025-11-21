@@ -36,15 +36,6 @@ def randomPairs(n_records: int, sample_size: int) -> IndicesIterator:
 
     if not sample_size:
         return iter([])
-    elif sample_size >= n:
-        random_pairs = numpy.arange(n)
-    else:
-        try:
-            random_pairs = numpy.array(
-                random.sample(range(n), sample_size), dtype=numpy.uint64
-            )
-        except OverflowError:
-            return randomPairsWithReplacement(n_records, sample_size)
 
     b: int = 1 - 2 * n_records
 
