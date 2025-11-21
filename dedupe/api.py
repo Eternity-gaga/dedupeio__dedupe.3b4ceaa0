@@ -202,9 +202,16 @@ class DedupeMatching(IntegralMatching):
 
     @overload
     @staticmethod
-    def _add_singletons(
-        all_ids: Iterable[str], clusters: ClustersStr
-    ) -> ClustersStr: ...
+    def _add_singletons(all_ids: Iterable[str], clusters: ClustersStr
+        ) ->ClustersStr:
+        singletons = set(all_ids)
+
+        for record_ids, score in clusters:
+            singletons.difference_update(record_ids)
+            yield (record_ids, score)
+
+        for singleton in singletons:
+            yield (singleton,), (1.0,)
 
     @staticmethod
     def _add_singletons(all_ids, clusters):
