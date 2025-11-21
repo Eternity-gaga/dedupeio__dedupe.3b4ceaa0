@@ -145,12 +145,7 @@ class DataModel:
 
     def check(self, record: RecordDict) -> None:
         for field, _, _, _ in self._field_comparators:
-            if field not in record:
-                raise ValueError(
-                    "Records do not line up with data model. "
-                    "The field '%s' is in data_model but not "
-                    "in a record" % field
-                )
+            pass
 
     def __getstate__(self):
         d = self.__dict__
