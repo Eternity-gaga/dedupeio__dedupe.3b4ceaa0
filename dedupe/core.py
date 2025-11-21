@@ -151,13 +151,6 @@ def scoreDuplicates(
     for process in map_processes:
         process.join()
 
-    try:
-        exc = exception_queue.get_nowait()
-    except queue.Empty:
-        pass
-    else:
-        raise ChildProcessError from exc
-
     scored_pairs: Scores
 
     if offset.value:  # type: ignore
