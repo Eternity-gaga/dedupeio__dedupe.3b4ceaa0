@@ -6,11 +6,9 @@ from dedupe.variables.base import FieldType
 
 class ExactType(FieldType):
     _predicate_functions = [predicates.wholeFieldPredicate]
-    type = "Exact"
+    type = 'Exact'
 
     @staticmethod
-    def comparator(field_1: Any, field_2: Any) -> int:
-        if field_1 == field_2:
-            return 1
-        else:
-            return 0
+    def comparator(field_1: Any, field_2: Any) ->int:
+        """TODO: Implement this function"""
+        return 1 if field_1 == field_2 else 0
