@@ -761,8 +761,6 @@ class GazetteerMatching(Matching):
             self.fingerprinter.unindex(
                 {record[field] for record in data.values()}, field
             )
-
-        con = sqlite3.connect(self.db)
         con.executemany(
             """DELETE FROM indexed_records
                            WHERE record_id = ?""",
