@@ -226,15 +226,19 @@ class SearchPredicate(IndexPredicate):
         super().__init__(*args, **kwargs)
         self._cache = {}
 
-    def freeze(
-        self, records_1: Iterable[RecordDict], records_2: Iterable[RecordDict]
-    ) -> None:
-        self._cache = {
-            (record[self.field], False): self(record, False) for record in records_1
-        }
-        self._cache.update(
-            {(record[self.field], True): self(record, True) for record in records_2}
-        )
+    def freeze(self, records_1: Iterable[RecordDict], records_2: Iterable[
+        RecordDict]) ->None:
+        """Cache the results of applying this predicate to two sets of records"""
+        for record in records_1:
+            column = record[self.field]
+            if column:
+                self._cache[(column, False)] = self(record, target=False)
+    
+        for record in records_2:
+            column = record[self.field]
+            if column:
+                self._cache[(column, True)] = self(record, target=True)
+    
         self.index = None
 
     def reset(self) -> None:
