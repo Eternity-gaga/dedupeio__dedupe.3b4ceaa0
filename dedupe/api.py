@@ -607,58 +607,6 @@ class RecordLinkMatching(IntegralMatching):
 
         yield from clustering.greedyMatching(scores)
 
-    def many_to_one(self, scores: Scores, threshold: float = 0.0) -> ArrayLinks:
-        """
-        From the similarity scores of pairs of records, decide which
-        pairs refer to the same entity.
-
-        Every record in data_1 can match at most one record from
-        data_2, but more than one record from data_1 can match to the same
-        record in data_2. See
-        https://en.wikipedia.org/wiki/Surjective_function
-
-        This method is good for when data_2 is a lookup table and data_1
-        is messy, such as geocoding or matching against golden records.
-
-        Yields pairs of record ids with a confidence score as a float
-        between 0 and 1. The record_ids within the pair should refer to the
-        same entity and the confidence score is the estimated probability that
-        the records refer to the same entity.
-
-        Args:
-            scores: a numpy `structured array <https://docs.scipy.org/doc/numpy/user/basics.rec.html>`_ with a dtype of `[('pairs', id_type, 2),
-                    ('score', 'f4')]` where dtype is either a str
-                    or int, and score is a number between 0 and
-                    1. The 'pairs' column contains pairs of ids of
-                    the records compared and the 'score' column
-                    should contains the similarity score for that
-                    pair of records.
-
-            threshold: Number between 0 and 1. We
-                       will consider records as potential
-                       duplicates if the predicted probability of
-                       being a duplicate is above the threshold.
-
-                       Lowering the number will increase recall, raising it
-                       will increase precision
-
-        Examples:
-            >>> pairs = matcher.pairs(data)
-            >>> scores = matcher.scores(pairs, threshold=0.5)
-            >>> links = matcher.many_to_one(scores)
-            >>> print(list(links))
-            [
-                ((1, 2), 0.790),
-                ((4, 5), 0.720),
-                ((7, 2), 0.623),
-                ((10, 11), 0.899)
-             ]
-        """
-
-        logger.debug("matching done, begin clustering")
-
-        yield from clustering.pair_gazette_matching(scores, threshold, 1)
-
 
 class GazetteerMatching(Matching):
     def __init__(
@@ -1029,13 +977,8 @@ class StaticMatching(Matching):
     Class for initializing a dedupe object from a settings file.
     """
 
-    def __init__(
-        self,
-        settings_file: BinaryIO,
-        num_cores: int | None = None,
-        in_memory: bool = False,
-        **kwargs,
-    ) -> None:  # pragma: no cover
+    def __init__(self, settings_file: BinaryIO, num_cores: (int | None)=None,
+        in_memory: bool=False, **kwargs) ->None:
         """
         Args:
             settings_file: A file object containing settings
@@ -1060,41 +1003,20 @@ class StaticMatching(Matching):
             https://docs.python.org/3/library/multiprocessing.html#the-spawn-and-forkserver-start-methods
         """
         super().__init__(num_cores, in_memory, **kwargs)
-
+    
         try:
             self.data_model = pickle.load(settings_file)
             self.classifier = pickle.load(settings_file)
             self.predicates = pickle.load(settings_file)
-        except (KeyError, AttributeError):
+        except Exception as e:
             raise SettingsFileLoadingException(
-                "This settings file is not compatible with "
-                "the current version of dedupe. This can happen "
-                "if you have recently upgraded dedupe."
-            )
-        except ModuleNotFoundError as exc:
-            if "No module named 'rlr'" in str(exc):
-                raise SettingsFileLoadingException(
-                    "This settings file was created with a previous "
-                    "version of dedupe that used the 'rlr' library. "
-                    "To continue to use this settings file, you need "
-                    "install that library: `pip install rlr`"
-                )
-            else:
-                raise SettingsFileLoadingException(
-                    "Something has gone wrong with loading the settings file. "
-                    "Try deleting the file"
-                ) from exc
-        except:  # noqa: E722
-            raise SettingsFileLoadingException(
-                "Something has gone wrong with loading the settings file. "
-                "Try deleting the file"
-            )
-
-        logger.info("Predicate set:")
-        for predicate in self.predicates:
-            logger.info(predicate)
-
+                "Failed to load settings file. This file may be corrupt or "
+                "may have been created with an older version of dedupe. "
+                "Try re-training your model with the current version."
+            ) from e
+    
         self._fingerprinter = blocking.Fingerprinter(self.predicates)
+        self.fingerprinter.reset_indices()
 
 
 class ActiveMatching(Matching):
