@@ -50,10 +50,7 @@ class Fingerprinter:
         self.index_predicates = []
 
         for full_predicate in predicates:
-            for predicate in full_predicate:
-                if hasattr(predicate, "index"):
-                    self.index_fields[predicate.field][predicate.type].append(predicate)
-                    self.index_predicates.append(predicate)
+            pass
 
     def __call__(
         self, records: Iterable[Record], target: bool = False
